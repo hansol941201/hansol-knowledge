@@ -756,3 +756,61 @@ body:not(.overlay-mode) #shortcutGrid .shortcut.add { background: #fff; border-s
   body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) #dashboardPlanner .plan-tasks { display: contents; }
   body:not(.overlay-mode) #shortcutSection { padding: 4px 8px; }
 }
+
+/* Compact dashboard */
+body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) #dashCols:not(.hidden) {
+  grid-template-columns: min(54%, max(260px, calc(100dvh - 310px))) minmax(0,1fr);
+  grid-template-rows: auto auto;
+  grid-template-areas: "calendar notes" "tasks tasks";
+  align-content: start; align-items: start;
+}
+body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) #dashboardPlanner .plan-calendar {
+  aspect-ratio: 1.18 / 1; height: auto; min-height: 0;
+}
+body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) #dashCols #notesHub {
+  align-self: start; width: min(100%, 440px); height: min(240px, 34dvh);
+  min-height: 145px; padding: 10px 12px;
+}
+body:not(.overlay-mode) #notesHub :is(#memoPanel,#callNotesPanel) { flex: 1 1 0; }
+body:not(.overlay-mode) #notesHub :is(#memoNote,.phone-editor-textarea) { flex: 1 1 0; height: 0; min-height: 24px; }
+body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) #dashboardPlanner .plan-urgent {
+  grid-area: tasks; display: flex; flex-direction: row; align-items: center; gap: 10px;
+  border-left: 3px solid #6487b1; padding: 8px 10px; min-height: 48px;
+}
+body:not(.overlay-mode) #dashboardPlanner .plan-urgent > header { margin: 0; flex: none; }
+body:not(.overlay-mode) #dashboardPlanner .plan-urgent > header p { display: none; }
+body:not(.overlay-mode) #dashboardPlanner .plan-urgent .plan-task-list {
+  display: flex; flex: 1 1 0; flex-direction: row; align-items: center; gap: 6px; min-width: 0;
+}
+body:not(.overlay-mode) #dashboardPlanner .plan-urgent .plan-task {
+  flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 4px; padding: 3px 5px;
+}
+body:not(.overlay-mode) #dashboardPlanner .plan-urgent .plan-task-text { min-width: 0; flex: 1 1 0; }
+body:not(.overlay-mode) #dashboardPlanner .plan-urgent .plan-task-date { display: none; }
+body:not(.overlay-mode) #dashboardPlanner .plan-urgent .plan-form { margin: 0; flex: 0 1 160px; min-width: 75px; }
+body:not(.overlay-mode) #dashboardPlanner .plan-urgent .plan-form input { width: 70px; padding: 0 5px; }
+body:not(.overlay-mode) #dashboardPlanner .plan-urgent .plan-form button { padding: 0 6px; }
+body:not(.overlay-mode) #dashboardPlanner .plan-urgent .plan-pager { gap: 3px; }
+@media (max-width: 900px) {
+  body:not(.overlay-mode) #dashboardPlanner .plan-urgent > header h2 { font-size: 12px; white-space: nowrap; }
+  body:not(.overlay-mode) #dashboardPlanner .plan-urgent .plan-star { display: none; }
+}
+@media (max-width: 700px) {
+  body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) #dashCols:not(.hidden) {
+    grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto;
+    grid-template-areas: "calendar" "tasks" "notes"; gap: 6px;
+  }
+  body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) #dashboardPlanner .plan-calendar {
+    width: min(100%, max(180px, calc((100dvh - 280px) * .85))); justify-self: center;
+  }
+  body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) #dashCols #notesHub {
+    display: flex !important; width: 100%; height: min(135px, 20dvh); min-height: 90px;
+  }
+  body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) #dashboardPlanner .plan-urgent {
+    display: flex !important; gap: 4px; padding: 4px 5px; min-height: 34px;
+  }
+  body:not(.overlay-mode) #dashboardPlanner .plan-urgent .plan-check { width: 18px; height: 18px; }
+  body:not(.overlay-mode) #dashboardPlanner .plan-urgent .plan-form { flex-basis: 100px; }
+  body:not(.overlay-mode) #dashboardPlanner .plan-urgent .plan-form input { font-size: 12px; width: 40px; }
+  body:not(.overlay-mode) .dashboard-record-tabs { display: none !important; }
+}
