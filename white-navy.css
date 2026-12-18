@@ -508,3 +508,147 @@ body:not(.overlay-mode) .workspace[data-view="대시보드"] #dashboardPlanner {
   .dashboard-planner .plan-task { flex-wrap: wrap; }
   .dashboard-planner .plan-form input { font-size: 16px; }
 }
+
+/* Fit the dashboard to the available viewport */
+.dashboard-record-tabs { display: none; }
+body:not(.overlay-mode):has(.workspace[data-view="대시보드"] #dashCols:not(.hidden)) { overflow: hidden; }
+body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) {
+  position: fixed; inset: 0; width: auto; height: auto; min-height: 0; overflow: hidden;
+}
+body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) .main,
+body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) .main-scroll {
+  min-height: 0; overflow: hidden;
+}
+body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) .main-scroll {
+  flex: 1 1 0; padding: 12px 16px; gap: 0;
+}
+body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) #dashCols:not(.hidden) {
+  display: grid; flex: 1 1 0; min-height: 0; height: 100%;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  grid-template-rows: minmax(0, 1.7fr) minmax(0, 1fr);
+  grid-template-areas: "calendar calendar calendar" "urgent someday notes";
+  align-items: stretch; gap: 10px;
+}
+body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) #dashCols #dashboardPlanner {
+  display: contents !important;
+}
+body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) #dashboardPlanner .plan-calendar { grid-area: calendar; }
+body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) #dashboardPlanner .plan-urgent { grid-area: urgent; }
+body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) #dashboardPlanner .plan-someday { grid-area: someday; }
+body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) #dashboardPlanner .plan-card {
+  display: flex; flex-direction: column; min-height: 0; min-width: 0;
+  padding: 10px 12px; overflow: hidden;
+}
+.dashboard-planner .plan-calendar { position: relative; }
+.dashboard-planner .plan-card > header { flex: none; margin-bottom: 5px; }
+.dashboard-planner .plan-card h2 { font-size: 15px; line-height: 1.3; }
+.dashboard-planner .plan-card header p { font-size: 10.5px; margin: 2px 0 0; }
+.dashboard-planner .plan-week { flex: none; }
+.dashboard-planner .plan-week span { padding: 2px 0; }
+.dashboard-planner .plan-month-grid {
+  flex: 1 1 0; min-height: 0; grid-auto-rows: minmax(0,1fr);
+}
+.dashboard-planner .plan-day {
+  min-height: 0; padding: 2px 6px; gap: 1px; overflow: hidden;
+}
+.dashboard-planner .plan-day b { font-size: 11px; line-height: 1.2; }
+.dashboard-planner .plan-chip { padding: 1px 4px; font-size: 10px; line-height: 1.2; }
+.dashboard-planner .plan-day small { font-size: 9px; line-height: 1; }
+.dashboard-planner .plan-month button { min-height: 24px; padding: 2px 7px; }
+.dashboard-planner .plan-agenda { flex: none; margin-top: 5px; }
+.dashboard-planner .plan-agenda > header { margin-bottom: 3px; }
+.dashboard-planner .plan-agenda-actions { display: flex; gap: 4px; }
+.dashboard-planner .plan-agenda header button { min-height: 24px; padding: 0 8px; }
+.dashboard-planner .plan-agenda-list button { min-height: 25px; padding: 3px 7px; font-size: 12px; }
+.dashboard-planner .plan-agenda .plan-empty { font-size: 11px; margin: 0; }
+.dashboard-planner .plan-task-list { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+.dashboard-planner .plan-task {
+  display: grid; grid-template-columns: 22px minmax(0,1fr) 22px;
+  grid-template-rows: auto auto; gap: 0 6px; padding: 4px 6px;
+}
+.dashboard-planner .plan-check { grid-column: 1; grid-row: 1 / 3; }
+.dashboard-planner .plan-star { grid-column: 3; grid-row: 1 / 3; }
+.dashboard-planner .plan-check, .dashboard-planner .plan-star { width: 22px; height: 22px; font-size: 12px; }
+.dashboard-planner .plan-task-text {
+  grid-column: 2; grid-row: 1; overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap; font-size: 12px; line-height: 1.3;
+}
+.dashboard-planner .plan-task-date { grid-column: 2; grid-row: 2; font-size: 10px; }
+.dashboard-planner .plan-pager { display: flex; align-items: center; justify-content: center; gap: 6px; flex: none; font-size: 10px; color: var(--ip-sub); }
+.dashboard-planner .plan-pager button { width: 20px; height: 19px; border: 1px solid var(--ip-border); border-radius: 3px; }
+.dashboard-planner .plan-pager button:disabled { opacity: .4; cursor: default; }
+.dashboard-planner .plan-form { flex: none; margin-top: 5px; }
+.dashboard-planner .plan-form input { height: 28px; font-size: 12px; }
+.dashboard-planner .plan-form button { min-height: 28px; }
+.dashboard-planner .plan-dated-form[hidden] { display: none !important; }
+.dashboard-planner .plan-dated-form:not([hidden]) {
+  position: absolute; right: 12px; bottom: 8px; z-index: 2;
+  width: min(400px, calc(100% - 24px)); padding: 8px; background: white;
+  border: 1px solid var(--ip-border); box-shadow: var(--ip-shadow-modal);
+}
+body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) #dashCols #notesHub {
+  align-self: stretch; width: auto; height: 100%; min-height: 0; padding: 10px 12px; gap: 6px;
+}
+body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) #notesHub .notes-hub-head { padding-bottom: 4px; gap: 4px; flex: none; }
+body:not(.overlay-mode) #notesHub .notes-hub-head h2 { font-size: 15px; }
+body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) #notesHub :is(#memoPanel,#callNotesPanel) {
+  gap: 4px; overflow: hidden; min-height: 0;
+}
+body:not(.overlay-mode) #notesHub #memoNote,
+body:not(.overlay-mode) #notesHub .phone-editor-textarea {
+  min-height: 24px; padding: 5px 7px; font-size: 12px; line-height: 1.35;
+}
+body:not(.overlay-mode) #notesHub .memo-tools { flex-wrap: nowrap; gap: 4px; }
+body:not(.overlay-mode) #notesHub :is(.memo-add-btn,.phone-editor-save,.phone-editor-history) {
+  min-height: 24px; height: 24px; padding: 0 6px; font-size: 11px;
+}
+body:not(.overlay-mode) #notesHub .phone-editor-label { font-size: 10px; margin: 0; }
+body:not(.overlay-mode) #notesHub .phone-editor-contact { height: 24px; min-height: 24px; font-size: 12px; }
+body:not(.overlay-mode) #notesHub .phone-editor-footer { gap: 4px; font-size: 10px; }
+@media (max-height: 690px) {
+  body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) .main-scroll { padding: 7px 10px; }
+  body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) #dashCols:not(.hidden) { gap: 7px; grid-template-rows: minmax(0,1.8fr) minmax(0,1fr); }
+  body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) #dashboardPlanner .plan-card { padding: 6px 8px; }
+  .dashboard-planner .plan-card header p { display: none; }
+  .dashboard-planner .plan-day { padding: 1px 4px; }
+  .dashboard-planner .plan-day small { display: none; }
+  body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) #notesHub { padding: 6px 8px; }
+}
+@media (max-width: 900px) {
+  body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) #dashCols:not(.hidden) {
+    grid-template-columns: minmax(0,1fr);
+    grid-template-rows: minmax(0, 1.9fr) 28px minmax(0,1fr);
+    grid-template-areas: "calendar" "recordtabs" "records";
+    gap: 6px;
+  }
+  body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) .dashboard-record-tabs {
+    grid-area: recordtabs; display: flex; gap: 4px;
+  }
+  .dashboard-record-tabs button { flex: 1; border: 1px solid var(--ip-border); border-radius: 4px; font-size: 12px; color: var(--ip-sub); background: #fff; }
+  .dashboard-record-tabs button[aria-pressed="true"] { background: var(--ip-navy-soft); color: var(--ip-navy); }
+  body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) #dashboardPlanner :is(.plan-urgent,.plan-someday),
+  body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) #dashCols #notesHub { grid-area: records; }
+  body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) #dashCols[data-record-tab="urgent"] :is(.plan-someday,#notesHub),
+  body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) #dashCols[data-record-tab="someday"] :is(.plan-urgent,#notesHub),
+  body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) #dashCols[data-record-tab="notes"] :is(.plan-urgent,.plan-someday) { display: none !important; }
+}
+@media (max-width: 700px) {
+  body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) {
+    display: grid; grid-template-columns: minmax(0,1fr) auto;
+    grid-template-rows: 42px auto auto auto minmax(0,1fr);
+    grid-template-areas: "brand tools" "search search" "side side" "fav fav" "main main";
+  }
+  body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) :is(#dashboardHome,.top-tools) { height: 42px; }
+  body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) .topbar { padding: 4px 10px; }
+  body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) .page-search,
+  body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) #pageAdd { height: 32px; }
+  body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) #sideNav { padding: 3px 8px; }
+  body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) #sideNav .top-item { height: 30px; min-height: 30px; }
+  body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) #shortcutSection { padding: 4px 8px; }
+  body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) #shortcutGrid .shortcut { height: 28px; min-height: 28px; }
+  body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) .main-scroll { padding: 5px 7px; }
+  .dashboard-planner .plan-day { padding: 1px 2px; }
+  .dashboard-planner .plan-chip { font-size: 9px; padding: 1px 2px; }
+  body:not(.overlay-mode) #notesHub :is(#memoNote,.phone-editor-textarea,.phone-editor-contact),
+  body:not(.overlay-mode) .dashboard-planner .plan-form input { font-size: 16px; }
+}
