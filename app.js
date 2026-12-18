@@ -621,15 +621,15 @@ function todoDoneLabel(todo) {
 }
 // 별표(중요)를 맨 위로. 그다음은 마감일이 빠른 순, 날짜가 없는 항목은 가장 아래.
 function activeTodos() {
+  const priority = { late: 0, today: 1, future: 2, none: 3 };
   return alive(todos).filter(isTodoEntry).filter(todo => !todo.done)
     .sort((a, b) => {
+      const rank = priority[todoDateState(a)] - priority[todoDateState(b)];
+      if (rank) return rank;
+      const dateOrder = String(a.date || '').localeCompare(String(b.date || ''));
+      if (dateOrder) return dateOrder;
       if (Boolean(a.starred) !== Boolean(b.starred)) return a.starred ? -1 : 1;
-      const left = String(a.date || '').trim();
-      const right = String(b.date || '').trim();
-      if (left && !right) return -1;
-      if (!left && right) return 1;
-      if (left && right && left !== right) return left.localeCompare(right);
-      return savedMillis(a) - savedMillis(b);     // 같은 날짜면 먼저 적은 것부터
+      return savedMillis(a) - savedMillis(b);
     });
 }
 // 급함·여유 구분은 화면에서 없앴다. 저장돼 있던 urgency 값은 지우지 않고
@@ -652,6 +652,7 @@ let todoDisplayMode = 'all';
 let todoDisplayQuery = '';
 let todoDisplayPage = 1;
 let todoQuickDraft = '';
+let todoQuickDate = null;
 let todoQuickChoosing = false;
 
 function renderTodos() {
@@ -668,7 +669,8 @@ function renderTodos() {
   const tomorrow = tomorrowDate.toISOString().slice(0, 10);
   const modes = [
     ['all', '전체', allActive],
-    ['today', '오늘', allActive.filter(t => todoDateState(t) === 'today')],
+    ['today', '오늘 마감', allActive.filter(t => todoDateState(t) === 'today')],
+    ['late', '기한 지남', allActive.filter(t => todoDateState(t) === 'late')],
     ['tomorrow', '내일', allActive.filter(t => t.date === tomorrow)],
     ['dated', '날짜 지정', allActive.filter(t => Boolean(String(t.date || '').trim()))],
     ['star', '중요', allActive.filter(t => t.starred)],
@@ -683,7 +685,11 @@ function renderTodos() {
     <div class="todo-head">
 <h2>할 일</h2>
       <div class="todo-view-tabs" aria-label="할 일 분류">${modes.map(([key, label, rows]) => `<button type="button" data-todo-view="${key}" class="${key === todoDisplayMode ? 'active' : ''}" aria-pressed="${key === todoDisplayMode}">${label}<span>${rows.length}</span></button>`).join('')}</div>
-      <label class="todo-quick-entry"><span aria-hidden="true">+</span><input id="todoQuickInput" autocomplete="off" aria-label="할 일 빠른 추가" placeholder="예: 내일 자료 보내기 → Enter" value="${escapeHtml(todoQuickDraft)}" /></label>
+      <div class="todo-entry-form">
+        <label class="todo-quick-entry"><span aria-hidden="true">+</span><input id="todoQuickInput" autocomplete="off" aria-label="할 일 빠른 추가" placeholder="할 일을 입력하세요" value="${escapeHtml(todoQuickDraft)}" /></label>
+        <label class="todo-quick-date"><span>마감일</span><input id="todoQuickDate" type="date" aria-label="할 일 마감일" value="${escapeHtml(todoQuickDate === null ? todayKey() : todoQuickDate)}" /></label>
+        <button type="button" id="todoQuickSubmit">추가</button>
+      </div>
       <span class="todo-count">미완료 ${allActive.length}개</span>
     </div>
     ${todoQuickChoosing ? `<div class="todo-quick-choice" role="dialog" aria-label="할 일 종류 선택"><div><strong>어떤 할 일인가요?</strong><p>${escapeHtml(todoQuickDraft)}</p></div><div class="todo-quick-options"><button type="button" data-quick-kind="today">오늘<span>오늘 날짜로 등록</span></button><button type="button" data-quick-kind="star">중요<span>별표로 우선 표시</span></button><button type="button" data-quick-kind="all">일반 할 일<span>날짜 없이 등록</span></button><button type="button" data-quick-cancel>취소</button></div></div>` : ''}
@@ -695,6 +701,9 @@ function renderTodos() {
       : `<div class="todo-empty">${allActive.length || todoDisplayMode === 'done' ? '해당하는 할 일이 없습니다.' : '위의 + 버튼에서 할 일을 등록하세요.'}</div>`}</div>
     `;
   const quickInput = panel.querySelector('#todoQuickInput');
+  const quickDate = panel.querySelector('#todoQuickDate');
+  quickDate.onchange = () => { todoQuickDate = quickDate.value; };
+  panel.querySelector('#todoQuickSubmit').onclick = () => quickInput.onkeydown(new KeyboardEvent('keydown', { key: 'Enter', cancelable: true }));
   quickInput.oninput = () => { todoQuickDraft = quickInput.value; };
   quickInput.onkeydown = event => {
     if (event.key === 'Escape' && todoQuickChoosing) {
@@ -705,13 +714,16 @@ function renderTodos() {
     todoQuickDraft = quickInput.value.trim();
     if (!todoQuickDraft) return;
     const inferredDate = window.HANSOL_DATES.parseTodoDate(todoQuickDraft);
-    if (inferredDate) {
+    const selectedDate = quickDate.value;
+    if (inferredDate || selectedDate) {
       const todo = createTodo(todoQuickDraft);
-      todo.date = inferredDate;
+      todo.date = inferredDate || selectedDate;
+      const savedDate = todo.date;
+      todoQuickDate = null;
       todoQuickDraft = ''; todoQuickChoosing = false;
       todoDisplayMode = 'all'; todoDisplayQuery = ''; todoDisplayPage = 1;
       saveTodos(); renderTodos(); renderLibrary();
-      showToast(`${inferredDate} 알림으로 등록했습니다`);
+      showToast(`${savedDate} 마감으로 등록했습니다`);
       panel.querySelector('#todoQuickInput').focus();
       return;
     }
@@ -726,6 +738,7 @@ function renderTodos() {
       if (!todo) return;
       todo.date = window.HANSOL_DATES.parseTodoDate(todoQuickDraft) || (kind === 'today' ? todayKey() : '');
       todo.starred = kind === 'star';
+      todoQuickDate = null;
       todoQuickDraft = ''; todoQuickChoosing = false;
       todoDisplayMode = kind; todoDisplayQuery = ''; todoDisplayPage = 1;
       saveTodos(); renderTodos(); renderLibrary();
@@ -853,7 +866,7 @@ $('#todoForm').addEventListener('submit', event => {
   const before = { text: todo.text, date: todo.date, urgency: todo.urgency };
   try {
     todo.text = text;
-    todo.date = $('#todoEditDate').value || todo.date;
+    todo.date = $('#todoEditDate').value;
     touch(todo);
     saveTodos();
   } catch (error) {
