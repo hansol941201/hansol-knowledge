@@ -323,3 +323,5 @@ body:not(.overlay-mode) #memoPanel .memo-add-btn { padding: 0 9px; height: 30px;
   body:not(.overlay-mode) #todayPanel .todo-date { margin-left: 26px; }
   body:not(.overlay-mode) #todayPanel .todo-quick-date input { font-size: 16px; }
 }
+
+body:not(.overlay-mode) #dashCols #todayPanel .todo-head h2 { text-align: left; align-self: flex-start; }
