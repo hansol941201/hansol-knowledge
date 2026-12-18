@@ -826,3 +826,86 @@ body:not(.overlay-mode) #notesHub #callNotesPanel .phone-editor-textarea {
     height: 48px; min-height: 24px;
   }
 }
+
+/* Dashboard calendar and numbered tasks */
+body:not(.overlay-mode):has(.workspace[data-view="대시보드"] #dashCols:not(.hidden)) .main-scroll {
+  overflow-y: auto; overflow-x: hidden;
+}
+body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) #dashCols:not(.hidden) {
+  grid-template-columns: minmax(0,1fr) minmax(240px,min(42%,440px));
+  grid-template-rows: auto auto; grid-template-areas: "calendar notes" "tasks tasks";
+  height: auto; flex: none; align-content: start;
+}
+body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) #dashboardPlanner .plan-calendar {
+  aspect-ratio: auto; width: 100%; height: auto; min-height: 350px; overflow: visible;
+}
+body:not(.overlay-mode) #dashboardPlanner .plan-month-grid {
+  flex: 1 1 auto; grid-auto-rows: minmax(42px,auto);
+}
+body:not(.overlay-mode) #dashboardPlanner .plan-day {
+  min-height: 42px; overflow: visible; justify-content: flex-start; padding: 4px;
+}
+body:not(.overlay-mode) #dashboardPlanner .plan-day b {
+  display: flex; align-items: center; gap: 4px;
+}
+body:not(.overlay-mode) #dashboardPlanner .plan-chip {
+  white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere;
+  text-align: left; line-height: 1.35; padding: 2px 3px;
+}
+body:not(.overlay-mode) #dashboardPlanner .plan-day.today {
+  background: #e5effc; box-shadow: inset 0 0 0 2px #7298c8;
+}
+body:not(.overlay-mode) #dashboardPlanner .plan-today-badge {
+  background: #426b9b; color: #fff; font-size: 9px; padding: 2px 4px; border-radius: 3px;
+}
+body:not(.overlay-mode) #dashboardPlanner [data-plan-today] {
+  background: #e5effc; color: #31567e; font-weight: 700; border-color: #b7cce6;
+}
+body:not(.overlay-mode) #dashboardPlanner .plan-agenda-list button b {
+  min-width: 0; white-space: normal; overflow-wrap: anywhere;
+}
+body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) #dashCols #notesHub {
+  width: min(100%,440px); height: clamp(300px, 47dvh, 420px); min-height: 0;
+}
+body:not(.overlay-mode) #notesHub #memoPanel #memoNote,
+body:not(.overlay-mode) #notesHub #callNotesPanel .phone-editor-textarea {
+  flex: 1 1 auto; height: 100%; min-height: 60px;
+}
+body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) #dashboardPlanner .plan-urgent {
+  flex-direction: column; align-items: stretch; gap: 8px; overflow: visible; padding: 12px;
+}
+body:not(.overlay-mode) #dashboardPlanner .plan-urgent .plan-task-list {
+  display: flex; flex-direction: column; align-items: stretch; gap: 5px;
+  margin: 0; padding: 0; list-style: none; overflow: visible; flex: none;
+}
+body:not(.overlay-mode) #dashboardPlanner .plan-urgent .plan-task {
+  display: flex; align-items: flex-start; gap: 8px; padding: 7px 8px; flex: none;
+}
+body:not(.overlay-mode) #dashboardPlanner .plan-urgent .plan-task-number {
+  flex: none; min-width: 20px; text-align: center; color: #426b9b; font-weight: 700; line-height: 22px;
+}
+body:not(.overlay-mode) #dashboardPlanner .plan-urgent .plan-task-text {
+  white-space: normal; overflow: visible; overflow-wrap: anywhere; text-overflow: clip;
+  text-align: left; line-height: 1.5; min-width: 0;
+}
+body:not(.overlay-mode) #dashboardPlanner .plan-urgent .plan-task-date {
+  display: inline; line-height: 22px;
+}
+body:not(.overlay-mode) #dashboardPlanner .plan-urgent .plan-star { display: block; }
+body:not(.overlay-mode) #dashboardPlanner .plan-urgent .plan-form {
+  flex: none; width: min(100%, 340px); margin: 0;
+}
+@media (max-width: 700px) {
+  body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) #dashCols:not(.hidden) {
+    grid-template-columns: minmax(0,1fr); grid-template-rows: auto auto auto;
+    grid-template-areas: "calendar" "tasks" "notes";
+  }
+  body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) #dashboardPlanner .plan-calendar {
+    width: 100%; min-height: 280px;
+  }
+  body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) #dashCols #notesHub {
+    width: 100%; height: 260px; min-height: 0;
+  }
+  body:not(.overlay-mode) #dashboardPlanner .plan-urgent .plan-task { flex-wrap: wrap; }
+  body:not(.overlay-mode) #dashboardPlanner .plan-urgent .plan-task-text { flex-basis: 55%; }
+}
