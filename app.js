@@ -656,6 +656,7 @@ let todoQuickDate = null;
 let todoQuickChoosing = false;
 
 function renderTodos() {
+  renderDashboardPlanner();
   renderTodoReminders();
   const panel = $('#todayPanel');
   const onTodoView = pageCategory === '할 일';
@@ -1861,7 +1862,104 @@ function sortedSchedule(list) {
   });
 }
 
+function renderDashboardPlanner() {
+  const root = document.getElementById('dashboardPlanner');
+  if (!root || pageCategory !== '대시보드') return;
+  const today = todayKey();
+  const monthKey = root.dataset.month || today.slice(0, 7);
+  const selected = root.dataset.selected || today;
+  const [year, month] = monthKey.split('-').map(Number);
+  const first = new Date(year, month - 1, 1, 12);
+  const dayCount = new Date(year, month, 0).getDate();
+  const keyFor = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const active = activeTodos();
+  const urgent = active.filter(t => (t.date && t.date <= today) || (!t.date && t.starred));
+  const someday = active.filter(t => !t.date && !t.starred);
+  const events = [
+    ...alive(schedule).filter(x => x.date).map(x => ({ kind:'schedule', date:x.date, title:x.title, time:x.time, item:x })),
+    ...((window.CRM_MEETINGS?.items) || []).filter(x => x.date).map(x => ({ kind:'crm', date:x.date, title:x.title || x.text, time:x.time, item:x })),
+    ...active.filter(x => x.date).map(x => ({ kind:'todo', date:x.date, title:x.text, time:'', item:x }))
+  ].sort((a,b) => String(a.date).localeCompare(String(b.date)) || String(a.time || '99:99').localeCompare(String(b.time || '99:99')));
+  const byDay = new Map();
+  events.forEach(e => { if (!byDay.has(e.date)) byDay.set(e.date, []); byDay.get(e.date).push(e); });
+  const cells = [];
+  const count = Math.ceil((first.getDay() + dayCount) / 7) * 7;
+  for (let i=0; i<count; i++) {
+    const day = i - first.getDay() + 1;
+    if (day < 1 || day > dayCount) { cells.push('<div class="plan-day blank"></div>'); continue; }
+    const date = `${monthKey}-${String(day).padStart(2,'0')}`;
+    const rows = byDay.get(date) || [];
+    cells.push(`<button type="button" class="plan-day${date === today ? ' today' : ''}${date === selected ? ' selected' : ''}" data-plan-day="${date}" aria-label="${date}, ${rows.length}건" aria-pressed="${date === selected}"><b>${day}</b>${rows.slice(0,2).map(e => `<span class="plan-chip ${e.kind}">${escapeHtml(e.title || '일정')}</span>`).join('')}${rows.length > 2 ? `<small>+${rows.length-2}</small>` : ''}</button>`);
+  }
+  const selectedRows = byDay.get(selected) || [];
+  const todoRow = t => `<div class="plan-task"><button type="button" class="plan-check" data-plan-done="${escapeHtml(t.id)}" aria-label="완료">✓</button><button type="button" class="plan-task-text" data-plan-todo="${escapeHtml(t.id)}">${escapeHtml(t.text)}</button><span class="plan-task-date">${t.date ? (t.date < today ? '기한 지남 · ' : '오늘 · ') + escapeHtml(t.date) : (t.starred ? '중요' : '날짜 미정')}</span><button type="button" class="plan-star" data-plan-star="${escapeHtml(t.id)}" aria-label="중요 표시 변경" aria-pressed="${Boolean(t.starred)}">${t.starred ? '★' : '☆'}</button></div>`;
+  root.innerHTML = `
+    <section class="plan-card plan-urgent">
+      <header><div><h2>오늘 바로 할 일 <span class="plan-count">${urgent.length}</span></h2><p>오늘 마감, 기한 지남, 중요 표시한 날짜 미정 업무</p></div></header>
+      <div class="plan-task-list">${urgent.length ? urgent.map(todoRow).join('') : '<p class="plan-empty">지금 바로 처리할 일이 없습니다.</p>'}</div>
+      <form class="plan-form" data-plan-form="today"><input aria-label="오늘 할 일" placeholder="오늘 할 일 추가" required /><button type="submit">추가</button></form>
+    </section>
+    <section class="plan-card plan-calendar">
+      <header><h2>일정 달력</h2><div class="plan-month"><button type="button" data-plan-move="-1" aria-label="이전 달">‹</button><strong>${year}년 ${month}월</strong><button type="button" data-plan-move="1" aria-label="다음 달">›</button><button type="button" data-plan-today>오늘</button></div></header>
+      <div class="plan-week">${['일','월','화','수','목','금','토'].map(d=>`<span>${d}</span>`).join('')}</div>
+      <div class="plan-month-grid">${cells.join('')}</div>
+      <div class="plan-agenda">
+        <header><h3>${escapeHtml(selected)} 일정</h3><button type="button" data-plan-add-schedule>＋ 일정</button></header>
+        <div class="plan-agenda-list">${selectedRows.length ? selectedRows.map((e,i)=>`<button type="button" data-plan-event="${i}"><span class="plan-kind ${e.kind}">${e.kind === 'todo' ? '마감' : e.kind === 'crm' ? '고객 미팅' : '일정'}</span><b>${escapeHtml(e.title || '일정')}</b><time>${escapeHtml(e.time || '')}</time></button>`).join('') : '<p class="plan-empty">선택한 날짜에 일정이 없습니다.</p>'}</div>
+        <form class="plan-form" data-plan-form="dated"><input aria-label="선택한 날짜의 할 일" placeholder="선택한 날짜에 마감할 일" required /><button type="submit">마감 추가</button></form>
+      </div>
+    </section>
+    <section class="plan-card plan-someday">
+      <header><div><h2>투두 <span class="plan-count">${someday.length}</span></h2><p>날짜가 정해지지 않은 할 일</p></div></header>
+      <div class="plan-task-list">${someday.length ? someday.map(todoRow).join('') : '<p class="plan-empty">날짜 미정 할 일이 없습니다.</p>'}</div>
+      <form class="plan-form" data-plan-form="someday"><input aria-label="날짜 미정 할 일" placeholder="언젠가 할 일 추가" required /><button type="submit">추가</button></form>
+    </section>`;
+  root.querySelectorAll('[data-plan-form]').forEach(form => {
+    const kind = form.dataset.planForm;
+    const input = form.querySelector('input');
+    input.value = root.dataset['draft' + kind] || '';
+    input.oninput = () => { root.dataset['draft' + kind] = input.value; };
+    form.onsubmit = e => {
+      e.preventDefault();
+      const task = createTodo(input.value, '사이트');
+      if (!task) return;
+      task.date = kind === 'today' ? today : kind === 'dated' ? selected : '';
+      root.dataset['draft' + kind] = '';
+      saveTodos(); renderTodos(); renderLibrary();
+      showToast('할 일을 추가했습니다');
+    };
+  });
+  root.onclick = e => {
+    const b = e.target.closest('button');
+    if (!b || !root.contains(b)) return;
+    const d = b.dataset;
+    if (d.planDay) { root.dataset.selected = d.planDay; renderDashboardPlanner(); return; }
+    if (d.planMove) {
+      const next = new Date(year, month-1+Number(d.planMove), 1, 12);
+      root.dataset.month = keyFor(next).slice(0,7); root.dataset.selected = keyFor(next);
+      renderDashboardPlanner(); return;
+    }
+    if ('planToday' in d) { root.dataset.month = today.slice(0,7); root.dataset.selected = today; renderDashboardPlanner(); return; }
+    if ('planAddSchedule' in d) { openScheduleModal(null, selected); return; }
+    if (d.planEvent !== undefined) {
+      const event = selectedRows[Number(d.planEvent)];
+      if (!event) return;
+      if (event.kind === 'todo') openTodoModal(event.item);
+      else if (event.kind === 'crm') window.open('https://bridgeone-m.github.io/card/','_blank','noopener');
+      else openScheduleModal(event.item);
+      return;
+    }
+    const id = d.planDone || d.planTodo || d.planStar;
+    const task = active.find(t => String(t.id) === id);
+    if (!task) return;
+    if (d.planDone) completeTodo(task);
+    else if (d.planTodo) openTodoModal(task);
+    else { task.starred = !task.starred; touch(task); saveTodos(); renderTodos(); renderLibrary(); }
+  };
+}
+
 function renderSchedule() {
+  renderDashboardPlanner();
   renderDailyAlarmBoard();
   const today = todayKey();
   const all = [...alive(schedule), ...((window.CRM_MEETINGS && window.CRM_MEETINGS.items) || []).filter(item => item.date >= today)];
