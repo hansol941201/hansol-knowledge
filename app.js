@@ -1900,10 +1900,10 @@ function renderDashboardPlanner() {
     cells.push(`<button type="button" class="plan-day${date === today ? ' today' : ''}${date === selected ? ' selected' : ''}" data-plan-day="${date}" aria-label="${date}${date === today ? ', 오늘' : ''}, ${rows.length}건" aria-pressed="${date === selected}"><b>${day}${date === today ? '<span class="plan-today-badge">오늘</span>' : ''}</b>${rows.map(e => `<span class="plan-chip ${e.kind}">${escapeHtml(e.title || '일정')}</span>`).join('')}</button>`);
   }
   const selectedRows = byDay.get(selected) || [];
-  const todoRow = (t, index) => `<li class="plan-task"><span class="plan-task-number">${index + 1}</span><button type="button" class="plan-check" data-plan-done="${escapeHtml(t.id)}" aria-label="완료">✓</button><button type="button" class="plan-task-text" data-plan-todo="${escapeHtml(t.id)}">${escapeHtml(t.text)}</button><span class="plan-task-date">${t.date ? (t.date < today ? '기한 지남 · ' : '오늘 · ') + escapeHtml(t.date) : (t.starred ? '중요' : '날짜 미정')}</span><button type="button" class="plan-star" data-plan-star="${escapeHtml(t.id)}" aria-label="중요 표시 변경" aria-pressed="${Boolean(t.starred)}">${t.starred ? '★' : '☆'}</button></li>`;
+  const todoRow = (t, index) => `<li class="plan-task"><span class="plan-task-number">${index + 1}</span><button type="button" class="plan-check" data-plan-done="${escapeHtml(t.id)}" aria-label="완료">✓</button><button type="button" class="plan-task-text" data-plan-todo="${escapeHtml(t.id)}">${escapeHtml(t.text)}</button><span class="plan-task-date">${t.date ? (t.date < today ? '기한 지남 · ' : t.date === today ? '오늘 · ' : '') + escapeHtml(t.date) : (t.starred ? '중요' : '날짜 미정')}</span><button type="button" class="plan-star" data-plan-star="${escapeHtml(t.id)}" aria-label="중요 표시 변경" aria-pressed="${Boolean(t.starred)}">${t.starred ? '★' : '☆'}</button></li>`;
   root.innerHTML = `
     <section class="plan-card plan-calendar">
-      <header><h2>일정 달력</h2><div class="plan-month"><button type="button" data-plan-move="-1" aria-label="이전 달">‹</button><strong>${year}년 ${month}월</strong><button type="button" data-plan-move="1" aria-label="다음 달">›</button><button type="button" data-plan-today>오늘 ${Number(today.slice(5,7))}월 ${Number(today.slice(8,10))}일</button></div></header>
+      <header><h2>1. 일정 달력</h2><div class="plan-month"><button type="button" data-plan-move="-1" aria-label="이전 달">‹</button><strong>${year}년 ${month}월</strong><button type="button" data-plan-move="1" aria-label="다음 달">›</button><button type="button" data-plan-today>오늘 ${Number(today.slice(5,7))}월 ${Number(today.slice(8,10))}일</button></div></header>
       <div class="plan-week">${['일','월','화','수','목','금','토'].map(d=>`<span>${d}</span>`).join('')}</div>
       <div class="plan-month-grid">${cells.join('')}</div>
       <div class="plan-agenda">
@@ -1913,10 +1913,53 @@ function renderDashboardPlanner() {
       </div>
     </section>
     <section class="plan-card plan-urgent">
-      <header><div><h2>오늘 바로 할 일 <span class="plan-count">${urgent.length}</span></h2><p>오늘 마감, 기한 지남, 중요 표시한 날짜 미정 업무</p></div></header>
+      <header><div><h2>2. 오늘 할 일 <span class="plan-count">${urgent.length}</span></h2><p>오늘 마감, 기한 지남, 중요 표시한 날짜 미정 업무</p></div></header>
       <ol class="plan-task-list">${urgent.map(todoRow).join('')}</ol>${urgent.length ? '' : '<p class="plan-empty">지금 바로 처리할 일이 없습니다.</p>'}
       <form class="plan-form" data-plan-form="today"><input aria-label="오늘 할 일" placeholder="오늘 할 일 추가" required /><button type="submit">추가</button></form>
+    </section>
+    <section class="plan-card plan-library">
+      <header><h2>3. 해야 할 일</h2><span class="plan-count" data-task-count></span></header>
+      <input class="plan-task-search" type="search" aria-label="해야 할 일 검색" placeholder="할 일 또는 날짜 검색" />
+      <form class="plan-library-form">
+        <input name="task" aria-label="새 할 일 내용" placeholder="새 할 일 입력" required />
+        <input name="date" type="date" aria-label="할 일 날짜" required />
+        <button type="submit">추가</button>
+      </form>
+      <ol class="plan-library-list"></ol>
     </section>`;
+  const libraryForm = root.querySelector('.plan-library-form');
+  const search = root.querySelector('.plan-task-search');
+  const taskInput = libraryForm.elements.task;
+  const dateInput = libraryForm.elements.date;
+  search.value = root.dataset.taskSearch || '';
+  taskInput.value = root.dataset.taskDraft || '';
+  dateInput.value = root.dataset.taskDate || selected;
+  const renderTaskResults = () => {
+    const query = search.value.trim().toLocaleLowerCase().replace(/\s+/g, '');
+    const matches = active.slice().sort((a,b) => String(a.date || '9999').localeCompare(String(b.date || '9999')))
+      .filter(t => !query || `${t.text} ${t.date || ''}`.toLocaleLowerCase().replace(/\s+/g, '').includes(query));
+    root.querySelector('[data-task-count]').textContent = matches.length;
+    root.querySelector('.plan-library-list').innerHTML = matches.length
+      ? matches.map(todoRow).join('')
+      : '<li class="plan-empty">표시할 할 일이 없습니다.</li>';
+  };
+  search.oninput = () => { root.dataset.taskSearch = search.value; renderTaskResults(); };
+  taskInput.oninput = () => { root.dataset.taskDraft = taskInput.value; };
+  dateInput.onchange = () => { root.dataset.taskDate = dateInput.value; };
+  libraryForm.onsubmit = event => {
+    event.preventDefault();
+    const task = createTodo(taskInput.value, '사이트');
+    if (!task) return;
+    task.date = dateInput.value;
+    root.dataset.taskDraft = '';
+    root.dataset.taskSearch = '';
+    root.dataset.taskDate = dateInput.value;
+    root.dataset.selected = dateInput.value;
+    root.dataset.month = dateInput.value.slice(0,7);
+    saveTodos(); renderTodos(); renderLibrary();
+    showToast('할 일을 추가했습니다');
+  };
+  renderTaskResults();
   root.querySelectorAll('[data-plan-form]').forEach(form => {
     const kind = form.dataset.planForm;
     const input = form.querySelector('input');
@@ -1928,6 +1971,9 @@ function renderDashboardPlanner() {
       if (!task) return;
       task.date = kind === 'today' ? today : kind === 'dated' ? selected : '';
       root.dataset['draft' + kind] = '';
+      if (kind === 'today') {
+        root.dataset.selected = today; root.dataset.month = today.slice(0,7); root.dataset.taskDate = today;
+      }
       if (kind === 'dated') root.dataset.pageagenda = '1';
       saveTodos(); renderTodos(); renderLibrary();
       showToast('할 일을 추가했습니다');
@@ -1937,7 +1983,7 @@ function renderDashboardPlanner() {
     const b = e.target.closest('button');
     if (!b || !root.contains(b)) return;
     const d = b.dataset;
-    if (d.planDay) { root.dataset.pageagenda = '1'; root.dataset.selected = d.planDay; renderDashboardPlanner(); return; }
+    if (d.planDay) { root.dataset.pageagenda = '1'; root.dataset.selected = d.planDay; root.dataset.taskDate = d.planDay; renderDashboardPlanner(); return; }
     if (d.planMove) {
       const next = new Date(year, month-1+Number(d.planMove), 1, 12);
       root.dataset.pageagenda = '1'; root.dataset.month = keyFor(next).slice(0,7); root.dataset.selected = keyFor(next);
