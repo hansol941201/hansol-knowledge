@@ -909,3 +909,77 @@ body:not(.overlay-mode) #dashboardPlanner .plan-urgent .plan-form {
   body:not(.overlay-mode) #dashboardPlanner .plan-urgent .plan-task { flex-wrap: wrap; }
   body:not(.overlay-mode) #dashboardPlanner .plan-urgent .plan-task-text { flex-basis: 55%; }
 }
+
+/* Four dashboard panels */
+body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) .main-scroll {
+  overflow: hidden; min-height: 0;
+}
+body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) #dashCols:not(.hidden) {
+  display: grid; flex: 1 1 0; height: 100%; min-height: 0;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  grid-template-rows: minmax(0,1fr) minmax(0,1fr);
+  grid-template-areas: "calendar urgent" "library notes";
+  gap: 10px; align-items: stretch; align-content: stretch;
+}
+body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) #dashboardPlanner :is(.plan-calendar,.plan-urgent,.plan-library) {
+  display: flex; flex-direction: column; align-items: stretch; gap: 6px;
+  width: 100%; height: 100%; min-height: 0; min-width: 0;
+  padding: 12px; overflow: auto; aspect-ratio: auto;
+}
+body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) #dashboardPlanner .plan-calendar { grid-area: calendar; }
+body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) #dashboardPlanner .plan-urgent {
+  grid-area: urgent; border: 1px solid var(--ip-border); border-left: 3px solid #6487b1;
+}
+body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) #dashboardPlanner .plan-library { grid-area: library; }
+body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) #dashCols #notesHub {
+  grid-area: notes; display: flex !important; width: 100%; height: 100%;
+  min-height: 0; min-width: 0; align-self: stretch; padding: 12px;
+}
+body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) #dashboardPlanner .plan-calendar > header,
+body:not(.overlay-mode) #dashboardPlanner .plan-urgent > header,
+body:not(.overlay-mode) #dashboardPlanner .plan-library > header { flex: none; margin: 0; }
+body:not(.overlay-mode) #dashboardPlanner .plan-urgent > header p { display: none; }
+body:not(.overlay-mode) #dashboardPlanner .plan-month-grid { flex: 1 0 100px; grid-auto-rows: minmax(24px,auto); }
+body:not(.overlay-mode) #dashboardPlanner .plan-day { min-height: 24px; padding: 2px 3px; }
+body:not(.overlay-mode) #dashboardPlanner .plan-agenda { flex: none; margin-top: 0; }
+body:not(.overlay-mode) #dashboardPlanner .plan-agenda-list { max-height: 64px; overflow: auto; }
+body:not(.overlay-mode) #dashboardPlanner .plan-urgent .plan-task-list,
+body:not(.overlay-mode) #dashboardPlanner .plan-library-list {
+  display: flex; flex-direction: column; gap: 5px; flex: none;
+  margin: 0; padding: 0; list-style: none; overflow: visible;
+}
+body:not(.overlay-mode) #dashboardPlanner .plan-library .plan-task {
+  display: flex; align-items: flex-start; gap: 8px; padding: 7px 8px;
+}
+body:not(.overlay-mode) #dashboardPlanner .plan-library .plan-task-text {
+  white-space: normal; overflow: visible; overflow-wrap: anywhere; text-align: left; min-width: 0;
+}
+body:not(.overlay-mode) #dashboardPlanner .plan-library .plan-task-number { color: #426b9b; font-weight: 700; line-height: 22px; }
+body:not(.overlay-mode) #dashboardPlanner .plan-library .plan-task-date { line-height: 22px; }
+body:not(.overlay-mode) #dashboardPlanner .plan-library :is(.plan-task-search,.plan-library-form input) {
+  min-width: 0; border: 1px solid var(--ip-border); border-radius: 4px;
+  background: var(--ip-field); color: var(--ip-title); padding: 6px 8px; font-size: 13px;
+}
+body:not(.overlay-mode) #dashboardPlanner .plan-library .plan-task-search { width: 100%; flex: none; }
+body:not(.overlay-mode) #dashboardPlanner .plan-library-form { display: flex; flex-wrap: wrap; gap: 5px; flex: none; }
+body:not(.overlay-mode) #dashboardPlanner .plan-library-form input[name="task"] { flex: 1 1 120px; }
+body:not(.overlay-mode) #dashboardPlanner .plan-library-form button {
+  padding: 4px 9px; border: 1px solid var(--ip-navy-line); border-radius: 4px; color: var(--ip-navy); background: var(--ip-navy-soft);
+}
+body:not(.overlay-mode) #notesHub #memoPanel #memoNote,
+body:not(.overlay-mode) #notesHub #callNotesPanel .phone-editor-textarea {
+  flex: 1 1 auto; min-height: 45px; height: 100%;
+}
+@media (max-width: 700px) {
+  body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) .main-scroll { overflow-y: auto; }
+  body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) #dashCols:not(.hidden) {
+    grid-template-columns: minmax(0,1fr); grid-template-rows: auto auto auto auto;
+    grid-template-areas: "calendar" "urgent" "library" "notes"; height: auto; flex: none; gap: 8px;
+  }
+  body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) #dashboardPlanner :is(.plan-calendar,.plan-urgent,.plan-library) {
+    height: auto; min-height: 140px; overflow: visible; padding: 9px;
+  }
+  body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) #dashboardPlanner .plan-calendar { min-height: 280px; }
+  body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) #dashCols #notesHub { height: 260px; }
+  body:not(.overlay-mode) #dashboardPlanner .plan-library .plan-task { flex-wrap: wrap; gap: 4px; }
+}
