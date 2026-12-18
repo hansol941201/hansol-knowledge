@@ -1,0 +1,196 @@
+/* White and soft navy workspace theme */
+:root {
+  --ip-canvas: #f4f7fb;
+  --ip-frame: #ffffff;
+  --ip-content: #f7f9fc;
+  --ip-card: #ffffff;
+  --ip-text: #26354a;
+  --ip-title: #1d304a;
+  --ip-sub: #62738a;
+  --ip-muted: #8190a4;
+  --ip-menu: #445770;
+  --ip-icon: #536b89;
+  --ip-border: #dce4ef;
+  --ip-card-border: #dce4ef;
+  --ip-chrome-border: #dce4ef;
+  --ip-divider: #e8edf4;
+  --ip-hover: #f0f5fb;
+  --ip-field: #f8faff;
+  --ip-note: #f8faff;
+  --ip-navy: #47688f;
+  --ip-navy-hover: #365779;
+  --ip-navy-soft: #eaf1fb;
+  --ip-navy-line: #c6d6eb;
+  --ip-focus: #7093bd;
+  --ip-shadow-card: 0 2px 5px rgba(42, 68, 104, .035);
+  --ip-shadow-btn: none;
+  --ip-shadow-hover: 0 3px 10px rgba(42, 68, 104, .08);
+  --ip-shadow-modal: 0 14px 40px rgba(35, 57, 87, .14);
+  --ip-bezel-w: 0px;
+  --ip-inset-x: 0px;
+  --ip-inset-y: 0px;
+}
+html, body { background: #fff; }
+body:not(.overlay-mode) .workspace {
+  position: fixed; inset: 0; width: auto; height: auto;
+  display: grid;
+  grid-template-columns: 208px minmax(0, 1fr) auto;
+  grid-template-rows: 68px auto minmax(0, 1fr);
+  grid-template-areas: "brand search tools" "side fav fav" "side main main";
+  border: 0; border-radius: 0; box-shadow: none;
+  overflow: hidden; background: var(--ip-content);
+}
+body:not(.overlay-mode) #dashboardHome,
+body:not(.overlay-mode) .topbar,
+body:not(.overlay-mode) .top-tools {
+  height: 68px; background: #fff; border-bottom: 1px solid var(--ip-border);
+}
+body:not(.overlay-mode) #dashboardHome {
+  padding: 0 22px; border-right: 1px solid var(--ip-border);
+}
+body:not(.overlay-mode) #dashboardHome .glass-brand-text b {
+  font-size: 20px; font-weight: 750; color: var(--ip-title); letter-spacing: -.7px;
+}
+body:not(.overlay-mode) .topbar { padding: 0 22px; gap: 10px; }
+body:not(.overlay-mode) .search-wrap { transform: none; max-width: 640px; }
+body:not(.overlay-mode) .page-search {
+  height: 40px; border: 1px solid var(--ip-border); background: var(--ip-field);
+  border-radius: 4px; padding: 0 12px;
+}
+body:not(.overlay-mode) #pageSearch { font-size: 14px; }
+body:not(.overlay-mode) #pageAdd {
+  width: 40px; height: 40px; border-radius: 4px; background: var(--ip-navy);
+}
+body:not(.overlay-mode) .top-tools { padding: 0 20px 0 0; gap: 6px; }
+body:not(.overlay-mode) .top-tools :is(.top-mini, .sync-state, .brand-avatar) {
+  border-radius: 4px; border-color: var(--ip-border); box-shadow: none;
+}
+body:not(.overlay-mode) #sideNav {
+  grid-area: side; display: flex; flex-direction: column; align-items: stretch;
+  gap: 4px; padding: 20px 12px 110px; background: #fff;
+  border-right: 1px solid var(--ip-border); border-bottom: 0;
+  overflow-x: hidden; overflow-y: auto;
+}
+body:not(.overlay-mode) #sideNav .top-item {
+  width: 100%; height: 42px; min-height: 42px; padding: 0 12px; gap: 11px;
+  border: 1px solid transparent; border-radius: 4px; color: var(--ip-menu);
+  font-size: 14px; font-weight: 550; background: transparent; box-shadow: none;
+}
+body:not(.overlay-mode) #sideNav .top-item:hover { background: var(--ip-hover); }
+body:not(.overlay-mode) #sideNav .top-item.active {
+  background: var(--ip-navy-soft); border-color: var(--ip-navy-line);
+  color: #355577; font-weight: 700;
+}
+body:not(.overlay-mode) #sideNav .top-item svg { color: var(--ip-navy); }
+body:not(.overlay-mode) #shortcutSection {
+  grid-area: fav; display: flex; flex-direction: row; flex-wrap: nowrap;
+  align-items: center; gap: 16px; min-width: 0; margin: 0; padding: 14px 22px;
+  border: 0; border-bottom: 1px solid var(--ip-border); border-radius: 0;
+  background: #fff; box-shadow: none;
+}
+body:not(.overlay-mode) .crm-favorites-label {
+  display: flex; flex: none; padding: 0; color: var(--ip-title);
+  font-size: 14px; font-weight: 700; gap: 7px;
+}
+body:not(.overlay-mode) #shortcutGrid {
+  display: flex; flex: 1 1 0; flex-wrap: nowrap; align-items: center;
+  gap: 8px; overflow-x: auto; overflow-y: hidden; padding: 2px 2px 5px;
+}
+body:not(.overlay-mode) #shortcutGrid .shortcut {
+  display: flex; align-items: center; justify-content: center; flex: none;
+  width: auto; min-width: 74px; max-width: 210px; height: 38px; min-height: 38px;
+  padding: 0; border: 1px solid var(--ip-navy-line); border-radius: 4px;
+  background: var(--ip-navy-soft); box-shadow: none; transform: none;
+}
+body:not(.overlay-mode) #shortcutGrid .shortcut a {
+  display: flex; align-items: center; justify-content: center; width: auto; height: 100%;
+  padding: 0 30px 0 12px; color: #365779;
+}
+body:not(.overlay-mode) #shortcutGrid .shortcut a b,
+body:not(.overlay-mode) #shortcutGrid .shortcut.add b {
+  display: block; padding: 0; font-size: 13px; line-height: 1.3;
+  font-weight: 650; white-space: nowrap; text-align: left;
+}
+body:not(.overlay-mode) #shortcutGrid .shortcut-more {
+  top: 5px; right: 4px; width: 26px; height: 26px; padding: 0;
+  border-radius: 3px; background: transparent; color: var(--ip-navy); opacity: .75;
+}
+body:not(.overlay-mode) #shortcutGrid .shortcut:hover {
+  background: #dce8f8; border-color: #9fb6d3; transform: none; box-shadow: none;
+}
+body:not(.overlay-mode) #shortcutGrid .shortcut.add {
+  display: inline-flex; gap: 6px; padding: 0 12px; border: 1px dashed #afc3de;
+  background: #fff; color: var(--ip-navy);
+}
+body:not(.overlay-mode) .main { background: var(--ip-content); }
+body:not(.overlay-mode) .main-scroll { padding: 22px; gap: 18px; }
+body:not(.overlay-mode) #dashCols { gap: 16px; }
+body:not(.overlay-mode) #dashCols .today-panel,
+body:not(.overlay-mode) #knowledgeBlock {
+  background: #fff; border: 1px solid var(--ip-border);
+  border-radius: 5px; box-shadow: var(--ip-shadow-card); padding: 20px;
+}
+body:not(.overlay-mode) #dashCols .today-panel h2,
+body:not(.overlay-mode) #knowledgeBlock .block-head h2 {
+  color: var(--ip-title); font-weight: 700; letter-spacing: -.5px;
+}
+body:not(.overlay-mode) .panel-icon {
+  background: var(--ip-navy-soft); color: var(--ip-navy); border-radius: 4px;
+}
+body:not(.overlay-mode) :is(.memo-note-shell, .phone-editor-textarea, #memoNote,
+  .todo-quick-entry, #pageGrid .page-card, #pageCategories button,
+  .memo-add-btn, .todo-view-tabs button, .calendar-days button) {
+  border-radius: 4px;
+}
+body:not(.overlay-mode) #pageGrid .page-card {
+  background: #fff; border-color: var(--ip-border); box-shadow: none;
+}
+body:not(.overlay-mode) #pageCategories button.active,
+body:not(.overlay-mode) #todayPanel .todo-view-tabs button.active {
+  background: var(--ip-navy-soft); color: #355577;
+}
+body:not(.overlay-mode) .alarm-dock { left: 12px; bottom: 12px; }
+body:not(.overlay-mode) #orb { left: 12px; bottom: 52px; border-radius: 4px; }
+body:not(.overlay-mode) .alarm-dock button { border-radius: 4px; }
+.modal .edit-box, #backgroundDialog, #dailyAlarmDialog, .search-preview, .row-menu {
+  border-radius: 5px; border-color: var(--ip-border);
+}
+.modal .edit-box :is(input, textarea, select, button),
+.modal .add-kinds button, .modal .add-kinds button > span {
+  border-radius: 4px;
+}
+@media (max-width: 1100px) and (min-width: 701px) {
+  body:not(.overlay-mode) .workspace { grid-template-columns: 170px minmax(0, 1fr) auto; }
+  body:not(.overlay-mode) #dashboardHome { padding: 0 14px; }
+  body:not(.overlay-mode) .top-tools { padding-right: 12px; }
+}
+@media (max-width: 700px) {
+  body:not(.overlay-mode) .workspace {
+    position: static; min-height: 100dvh;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: 56px auto auto auto auto;
+    grid-template-areas: "brand tools" "search search" "side side" "fav fav" "main main";
+    overflow: visible;
+  }
+  body:not(.overlay-mode) #dashboardHome,
+  body:not(.overlay-mode) .top-tools { height: 56px; }
+  body:not(.overlay-mode) #dashboardHome { padding: 0 16px; border-right: 0; }
+  body:not(.overlay-mode) .topbar { height: auto; padding: 10px 14px; }
+  body:not(.overlay-mode) .top-tools { padding: 0 12px 0 0; }
+  body:not(.overlay-mode) #sideNav {
+    flex-direction: row; padding: 8px 12px; overflow-x: auto; overflow-y: hidden;
+    border-right: 0; border-bottom: 1px solid var(--ip-border);
+  }
+  body:not(.overlay-mode) #sideNav .top-item { width: auto; flex: none; height: 38px; min-height: 38px; }
+  body:not(.overlay-mode) #shortcutSection { padding: 10px 12px; gap: 10px; margin: 0; }
+  body:not(.overlay-mode) #shortcutGrid { flex-basis: 0; }
+  body:not(.overlay-mode) #shortcutGrid .shortcut { height: 36px; min-height: 36px; }
+  body:not(.overlay-mode) .main-scroll { padding: 12px 12px 80px; gap: 12px; }
+  body:not(.overlay-mode) #dashCols .today-panel,
+  body:not(.overlay-mode) #knowledgeBlock { padding: 16px; }
+  body:not(.overlay-mode) .alarm-dock { left: 12px; bottom: 12px; }
+  body:not(.overlay-mode) #orb { left: auto; right: 12px; bottom: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body:not(.overlay-mode) * { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
