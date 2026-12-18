@@ -698,7 +698,7 @@ function renderTodos() {
     </div>
     <div class="todo-results">${list.length
       ? (todoDisplayMode === 'done' ? VIEWS.todoDoneSimpleList(list) : VIEWS.todoSimpleList(list))
-      : `<div class="todo-empty">${allActive.length || todoDisplayMode === 'done' ? '해당하는 할 일이 없습니다.' : '위의 + 버튼에서 할 일을 등록하세요.'}</div>`}</div>
+      : `<div class="todo-empty">${allActive.length || todoDisplayMode === 'done' ? '해당하는 할 일이 없습니다.' : '할 일과 마감일을 입력해 추가하세요.'}</div>`}</div>
     `;
   const quickInput = panel.querySelector('#todoQuickInput');
   const quickDate = panel.querySelector('#todoQuickDate');
