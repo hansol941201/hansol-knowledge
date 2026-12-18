@@ -1,0 +1,16 @@
+const assert = require('node:assert/strict'), vm = require('node:vm'), fs = require('node:fs'), path = require('node:path');
+const root = path.join(__dirname,'..'), read = name => fs.readFileSync(path.join(root,name),'utf8');
+const todos = []; let callback, acks = [], local = [], saves = 0;
+const ctx = {window:{knowledgeAPI:{onQuickTodo:fn=>callback=fn,acknowledgeQuickTodo:id=>acks.push(id)}},todos,newEntry:fields=>({...fields}),saveTodos:()=>{saves++;local=todos.map(x=>({...x}));},STORE:{readList:()=>local},renderTodos:()=>{},renderLibrary:()=>{}};
+vm.runInNewContext(read('quick-todo-bridge.js'),ctx);
+const entry={id:'a',text:'내일 자료 송부',date:'2026-12-18'};
+callback(entry);callback(entry);
+assert.equal(todos.length,1);assert.equal(todos[0].date,entry.date);assert.equal(todos[0].text,entry.text);assert.equal(todos[0].done,false);assert.equal(acks.length,2);
+callback({id:'b',text:'  ',date:entry.date});assert.equal(todos.length,1);
+assert.match(read('main.js'),/REMINDER_INTERVAL = 60 \* 60 \* 1000/);
+assert.match(read('main.js'),/reminderTimer = setInterval\(showReminder, REMINDER_INTERVAL\)/);
+assert.match(read('main.js'),/reminder-dismiss[\s\S]{0,140}reminderWin\.hide/);
+assert.match(read('reminder.html'),/id="dismiss"/);
+assert.match(read('quick-todo.html'),/<input id="entry" aria-label="할 일 입력"/);
+assert.doesNotMatch(read('quick-todo.html'),/placeholder=/);
+console.log('quick todo: same-day date, exact text, dedupe, invalid input, hourly reminder and close checks passed');

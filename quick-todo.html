@@ -1,0 +1,12 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title> </title><style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#fff;overflow:hidden}form{height:100%;padding:2px;-webkit-app-region:drag;display:flex}input{width:100%;min-width:0;height:100%;border:1px solid #cbd2dd;border-radius:5px;padding:0 9px;outline:none;background:#fff;color:#263042;font:14px system-ui;-webkit-app-region:no-drag}input:focus{border-color:#8296bc}input.error{border-color:#d14949;background:#fff4f4}
+</style></head><body><form id="form"><input id="entry" aria-label="할 일 입력" autocomplete="off" maxlength="2000" spellcheck="false"></form><script>
+const field=document.getElementById('entry');let busy=false;
+document.getElementById('form').addEventListener('submit',async event=>{
+  event.preventDefault();if(busy||!field.value.trim())return;busy=true;const value=field.value;
+  try{const ok=await window.quickTodo.submit(value);if(ok){if(field.value===value)field.value='';field.classList.remove('error');}else field.classList.add('error');}
+  catch{field.classList.add('error');}finally{busy=false;field.focus();}
+});
+field.addEventListener('input',()=>field.classList.remove('error'));
+field.addEventListener('keydown',event=>{if(event.key==='Enter'&&(event.isComposing||event.keyCode===229))event.preventDefault();});
+</script></body></html>

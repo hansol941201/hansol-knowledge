@@ -5,6 +5,8 @@ contextBridge.exposeInMainWorld('knowledgeAPI', {
   onCollapse: (callback) => ipcRenderer.on('collapse-knowledge-window', callback),
   setExpanded: (expanded) => ipcRenderer.send('set-expanded', expanded),
   openSite: () => ipcRenderer.send('open-site'),
+  onQuickTodo: callback => ipcRenderer.on('quick-todo-entry', (_event, entry) => callback(entry)),
+  acknowledgeQuickTodo: id => ipcRenderer.send('quick-todo-ack', id),
   updateReminders: rows => ipcRenderer.send('todo-reminders', rows),
   onCompleteReminder: callback => ipcRenderer.on('complete-todo-reminder', (_event, id) => callback(id))
 });
