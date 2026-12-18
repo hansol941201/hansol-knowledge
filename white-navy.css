@@ -325,3 +325,82 @@ body:not(.overlay-mode) #memoPanel .memo-add-btn { padding: 0 9px; height: 30px;
 }
 
 body:not(.overlay-mode) #dashCols #todayPanel .todo-head h2 { text-align: left; align-self: flex-start; }
+
+/* Compact typography and unified memo panel */
+body:not(.overlay-mode) { font-size: 13px; }
+body:not(.overlay-mode) #sideNav .top-item { font-size: 13px; }
+body:not(.overlay-mode) #dashboardHome .glass-brand-text b { font-size: 18px; }
+body:not(.overlay-mode) #shortcutGrid .shortcut a b,
+body:not(.overlay-mode) #shortcutGrid .shortcut.add b { font-size: 12px; }
+body:not(.overlay-mode) #dashCols #todayPanel .todo-head h2,
+body:not(.overlay-mode) #knowledgeBlock .block-head h2 { font-size: 17px; }
+body:not(.overlay-mode) #todayPanel .todo-line-text { font-size: 14px; }
+body:not(.overlay-mode) #todayPanel .todo-view-tabs button { font-size: 11.5px; }
+body:not(.overlay-mode) #todayPanel #todoQuickInput { font-size: 13px; }
+body:not(.overlay-mode) #todayPanel .todo-date time { font-size: 11px; }
+body:not(.overlay-mode) #todayPanel .todo-date { font-size: 10.5px; }
+body:not(.overlay-mode) .workspace[data-view="대시보드"] #dashCols {
+  grid-template-columns: minmax(0, 1.85fr) minmax(250px, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-areas: "todo notes";
+}
+body:not(.overlay-mode) .workspace[data-view="대시보드"] #dashCols #notesHub {
+  grid-area: notes; display: flex; flex-direction: column; align-self: start;
+  height: clamp(300px, 45dvh, 440px); min-height: 0; min-width: 0;
+  padding: 16px; gap: 12px; background: #fff; border: 1px solid var(--ip-border);
+  border-radius: 5px; box-shadow: var(--ip-shadow-card); overflow: hidden;
+}
+body:not(.overlay-mode) #notesHub .notes-hub-head {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 8px; padding-bottom: 10px; border-bottom: 1px solid var(--ip-border);
+}
+body:not(.overlay-mode) #notesHub .notes-hub-head h2 {
+  margin: 0; color: var(--ip-title); font-size: 17px; font-weight: 700;
+}
+body:not(.overlay-mode) #notesHub .notes-tabs { display: flex; gap: 3px; }
+body:not(.overlay-mode) #notesHub .notes-tabs button {
+  padding: 5px 8px; border: 1px solid transparent; border-radius: 4px;
+  font-size: 12px; color: var(--ip-sub); white-space: nowrap;
+}
+body:not(.overlay-mode) #notesHub .notes-tabs button[aria-selected="true"] {
+  background: var(--ip-navy-soft); border-color: var(--ip-navy-line);
+  color: #355577; font-weight: 650;
+}
+body:not(.overlay-mode) #dashCols #notesHub :is(#memoPanel, #callNotesPanel) {
+  flex: 1 1 auto; min-height: 0; height: auto; padding: 0; gap: 7px;
+  border: 0; border-radius: 0; box-shadow: none; overflow-y: auto;
+}
+body:not(.overlay-mode) #notesHub[data-note-tab="memo"] #callNotesPanel,
+body:not(.overlay-mode) #notesHub[data-note-tab="phone"] #memoPanel,
+body:not(.overlay-mode) #notesHub:has(#memoPanel.hidden):has(#callNotesPanel.hidden) {
+  display: none !important;
+}
+body:not(.overlay-mode) #notesHub .memo-head,
+body:not(.overlay-mode) #notesHub .phone-editor-header :is(h2, .panel-icon),
+body:not(.overlay-mode) #notesHub .phone-editor-help { display: none; }
+body:not(.overlay-mode) #notesHub .phone-editor-header { display: flex; justify-content: flex-end; }
+body:not(.overlay-mode) #notesHub :is(#memoNote, .phone-editor-textarea, .phone-editor-contact) {
+  font-size: 13px; line-height: 1.5;
+}
+body:not(.overlay-mode) #notesHub :is(.phone-editor-label, .phone-editor-footer, .memo-add-btn, .phone-editor-save, .phone-editor-history) {
+  font-size: 12px;
+}
+body:not(.overlay-mode) #notesHub .phone-editor-textarea { flex: 1 1 auto; min-height: 55px; }
+body:not(.overlay-mode) #notesHub .phone-editor-footer { flex-wrap: wrap; }
+@media (min-width: 701px) and (max-width: 1000px) {
+  body:not(.overlay-mode) .workspace[data-view="대시보드"] #dashCols {
+    grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto;
+    grid-template-areas: "todo" "notes";
+  }
+  body:not(.overlay-mode) .workspace[data-view="대시보드"] #dashCols #todayPanel { min-height: 420px; }
+  body:not(.overlay-mode) .workspace[data-view="대시보드"] #dashCols #notesHub { width: 100%; }
+}
+@media (max-width: 700px) {
+  body:not(.overlay-mode) .workspace[data-view="대시보드"] #dashCols {
+    grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto;
+    grid-template-areas: "todo" "notes";
+  }
+  body:not(.overlay-mode) .workspace[data-view="대시보드"] #dashCols #notesHub { height: 340px; }
+  body:not(.overlay-mode) #notesHub :is(#memoNote, .phone-editor-textarea, .phone-editor-contact),
+  body:not(.overlay-mode) #todayPanel #todoQuickInput { font-size: 16px; }
+}
