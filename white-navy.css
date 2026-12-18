@@ -404,3 +404,107 @@ body:not(.overlay-mode) #notesHub .phone-editor-footer { flex-wrap: wrap; }
   body:not(.overlay-mode) #notesHub :is(#memoNote, .phone-editor-textarea, .phone-editor-contact),
   body:not(.overlay-mode) #todayPanel #todoQuickInput { font-size: 16px; }
 }
+
+/* Dashboard planner */
+.dashboard-planner { display: none; }
+body:not(.overlay-mode) .workspace[data-view="대시보드"] #dashCols {
+  grid-template-columns: minmax(0,1.85fr) minmax(250px,1fr);
+  grid-template-rows: auto; grid-template-areas: "planner notes";
+  height: auto; flex: none; align-items: start; gap: 16px;
+}
+body:not(.overlay-mode) .workspace[data-view="대시보드"] #dashCols #todayPanel { display: none !important; }
+body:not(.overlay-mode) .workspace[data-view="대시보드"] #dashboardPlanner {
+  grid-area: planner; display: flex; flex-direction: column; gap: 14px; min-width: 0;
+}
+.dashboard-planner .plan-card {
+  min-width: 0; padding: 16px; border: 1px solid var(--ip-border);
+  border-radius: 5px; background: white; box-shadow: var(--ip-shadow-card);
+}
+.dashboard-planner .plan-card > header, .dashboard-planner .plan-agenda > header {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  margin-bottom: 10px;
+}
+.dashboard-planner h2, .dashboard-planner h3 { margin: 0; color: var(--ip-title); font-weight: 700; }
+.dashboard-planner h2 { font-size: 17px; }
+.dashboard-planner h3 { font-size: 13px; }
+.dashboard-planner header p, .dashboard-planner .plan-empty {
+  margin: 3px 0 0; font-size: 12px; color: var(--ip-sub);
+}
+.dashboard-planner .plan-count {
+  display: inline-block; padding: 1px 6px; border-radius: 4px;
+  background: var(--ip-navy-soft); color: var(--ip-navy); font-size: 11px; vertical-align: middle;
+}
+.dashboard-planner .plan-urgent { border-left: 3px solid #6487b1; }
+.dashboard-planner .plan-task-list, .dashboard-planner .plan-agenda-list { display: flex; flex-direction: column; gap: 5px; }
+.dashboard-planner .plan-task {
+  display: flex; align-items: center; gap: 8px; padding: 7px 8px;
+  border: 1px solid var(--ip-border); border-radius: 4px; background: #fff;
+}
+.dashboard-planner .plan-urgent .plan-task { background: #f1f6fd; }
+.dashboard-planner .plan-task-text { flex: 1; text-align: left; overflow-wrap: anywhere; font-size: 13px; color: var(--ip-title); }
+.dashboard-planner .plan-urgent .plan-task-text { font-weight: 650; }
+.dashboard-planner .plan-check, .dashboard-planner .plan-star {
+  flex: none; width: 25px; height: 25px; border: 1px solid var(--ip-navy-line);
+  border-radius: 4px; color: var(--ip-navy); background: white;
+}
+.dashboard-planner .plan-task-date { font-size: 11px; color: var(--ip-sub); white-space: nowrap; }
+.dashboard-planner .plan-form { display: flex; gap: 6px; margin-top: 10px; }
+.dashboard-planner .plan-form input {
+  flex: 1; min-width: 0; height: 34px; border: 1px solid var(--ip-border);
+  border-radius: 4px; padding: 0 9px; background: var(--ip-field); font-size: 13px;
+}
+.dashboard-planner .plan-form button, .dashboard-planner .plan-agenda header button {
+  padding: 0 10px; min-height: 34px; border-radius: 4px;
+  background: var(--ip-navy-soft); color: #355577; font-size: 12px; font-weight: 600;
+}
+.dashboard-planner .plan-month { display: flex; align-items: center; gap: 5px; color: var(--ip-title); }
+.dashboard-planner .plan-month strong { font-size: 14px; }
+.dashboard-planner .plan-month button {
+  padding: 4px 8px; border: 1px solid var(--ip-border); border-radius: 4px;
+  background: #fff; color: var(--ip-navy); font-size: 13px;
+}
+.dashboard-planner .plan-week, .dashboard-planner .plan-month-grid {
+  display: grid; grid-template-columns: repeat(7,minmax(0,1fr));
+}
+.dashboard-planner .plan-week span { text-align: center; padding: 5px 0; font-size: 11px; color: var(--ip-sub); }
+.dashboard-planner .plan-month-grid {
+  border-top: 1px solid var(--ip-border); border-left: 1px solid var(--ip-border);
+}
+.dashboard-planner .plan-day {
+  display: flex; flex-direction: column; align-items: stretch; text-align: left; gap: 3px;
+  min-width: 0; min-height: 72px; padding: 5px;
+  border-right: 1px solid var(--ip-border); border-bottom: 1px solid var(--ip-border);
+  background: #fff; color: var(--ip-title);
+}
+.dashboard-planner .plan-day.blank { background: var(--ip-field); }
+.dashboard-planner .plan-day b { font-size: 12px; font-weight: 600; }
+.dashboard-planner .plan-day.today b { color: #315c91; font-weight: 800; }
+.dashboard-planner .plan-day.selected { background: #eaf2fd; box-shadow: inset 0 0 0 1px #9ab5d6; }
+.dashboard-planner button.plan-day:hover { background: var(--ip-navy-soft); }
+.dashboard-planner .plan-chip {
+  display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  border-radius: 3px; padding: 2px 4px; background: #e5eefb; color: #365b85; font-size: 10px;
+}
+.dashboard-planner .plan-chip.todo, .dashboard-planner .plan-kind.todo { background: #f0edf9; color: #66518c; }
+.dashboard-planner .plan-chip.crm, .dashboard-planner .plan-kind.crm { background: #e5f2ef; color: #376c62; }
+.dashboard-planner .plan-day small { font-size: 10px; color: var(--ip-sub); }
+.dashboard-planner .plan-agenda { margin-top: 14px; }
+.dashboard-planner .plan-agenda-list button {
+  display: flex; align-items: center; gap: 8px; text-align: left; padding: 7px;
+  border: 1px solid var(--ip-border); border-radius: 4px; font-size: 13px;
+}
+.dashboard-planner .plan-agenda-list button b { flex: 1; overflow-wrap: anywhere; }
+.dashboard-planner .plan-agenda-list time { color: var(--ip-sub); font-size: 11px; }
+.dashboard-planner .plan-kind { background: var(--ip-navy-soft); color: var(--ip-navy); padding: 2px 5px; border-radius: 3px; font-size: 11px; }
+@media (max-width: 1000px) {
+  body:not(.overlay-mode) .workspace[data-view="대시보드"] #dashCols {
+    grid-template-columns: minmax(0,1fr); grid-template-rows: auto auto; grid-template-areas: "planner" "notes";
+  }
+}
+@media (max-width: 700px) {
+  .dashboard-planner .plan-card { padding: 10px; }
+  .dashboard-planner .plan-day { min-height: 48px; padding: 3px; }
+  .dashboard-planner .plan-chip { font-size: 9px; padding: 1px 2px; }
+  .dashboard-planner .plan-task { flex-wrap: wrap; }
+  .dashboard-planner .plan-form input { font-size: 16px; }
+}
