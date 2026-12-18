@@ -1889,29 +1889,49 @@ function renderDashboardPlanner() {
     if (day < 1 || day > dayCount) { cells.push('<div class="plan-day blank"></div>'); continue; }
     const date = `${monthKey}-${String(day).padStart(2,'0')}`;
     const rows = byDay.get(date) || [];
-    cells.push(`<button type="button" class="plan-day${date === today ? ' today' : ''}${date === selected ? ' selected' : ''}" data-plan-day="${date}" aria-label="${date}, ${rows.length}건" aria-pressed="${date === selected}"><b>${day}</b>${rows.slice(0,2).map(e => `<span class="plan-chip ${e.kind}">${escapeHtml(e.title || '일정')}</span>`).join('')}${rows.length > 2 ? `<small>+${rows.length-2}</small>` : ''}</button>`);
+    cells.push(`<button type="button" class="plan-day${date === today ? ' today' : ''}${date === selected ? ' selected' : ''}" data-plan-day="${date}" aria-label="${date}, ${rows.length}건" aria-pressed="${date === selected}"><b>${day}</b>${rows.slice(0,1).map(e => `<span class="plan-chip ${e.kind}">${escapeHtml(e.title || '일정')}</span>`).join('')}${rows.length > 1 ? `<small>+${rows.length-1}</small>` : ''}</button>`);
   }
   const selectedRows = byDay.get(selected) || [];
+  const pageFor = (kind, total, size) => {
+    const last = Math.max(1, Math.ceil(total / size));
+    const page = Math.min(last, Math.max(1, Number(root.dataset['page' + kind]) || 1));
+    root.dataset['page' + kind] = String(page);
+    return { page, last, start:(page-1)*size, size };
+  };
+  const taskPageSize = window.innerHeight < 760 ? 1 : 2;
+  const pages = {
+    urgent:pageFor('urgent', urgent.length, taskPageSize),
+    someday:pageFor('someday', someday.length, taskPageSize),
+    agenda:pageFor('agenda', selectedRows.length, 1)
+  };
+  const slicePage = (rows, p) => rows.slice(p.start, p.start + p.size);
+  const pager = kind => {
+    const p = pages[kind];
+    return p.last > 1 ? `<div class="plan-pager"><button type="button" data-plan-page="${kind}" data-step="-1" ${p.page === 1 ? 'disabled' : ''} aria-label="이전 목록">‹</button><span>${p.page} / ${p.last}</span><button type="button" data-plan-page="${kind}" data-step="1" ${p.page === p.last ? 'disabled' : ''} aria-label="다음 목록">›</button></div>` : '';
+  };
   const todoRow = t => `<div class="plan-task"><button type="button" class="plan-check" data-plan-done="${escapeHtml(t.id)}" aria-label="완료">✓</button><button type="button" class="plan-task-text" data-plan-todo="${escapeHtml(t.id)}">${escapeHtml(t.text)}</button><span class="plan-task-date">${t.date ? (t.date < today ? '기한 지남 · ' : '오늘 · ') + escapeHtml(t.date) : (t.starred ? '중요' : '날짜 미정')}</span><button type="button" class="plan-star" data-plan-star="${escapeHtml(t.id)}" aria-label="중요 표시 변경" aria-pressed="${Boolean(t.starred)}">${t.starred ? '★' : '☆'}</button></div>`;
   root.innerHTML = `
-    <section class="plan-card plan-urgent">
-      <header><div><h2>오늘 바로 할 일 <span class="plan-count">${urgent.length}</span></h2><p>오늘 마감, 기한 지남, 중요 표시한 날짜 미정 업무</p></div></header>
-      <div class="plan-task-list">${urgent.length ? urgent.map(todoRow).join('') : '<p class="plan-empty">지금 바로 처리할 일이 없습니다.</p>'}</div>
-      <form class="plan-form" data-plan-form="today"><input aria-label="오늘 할 일" placeholder="오늘 할 일 추가" required /><button type="submit">추가</button></form>
-    </section>
     <section class="plan-card plan-calendar">
       <header><h2>일정 달력</h2><div class="plan-month"><button type="button" data-plan-move="-1" aria-label="이전 달">‹</button><strong>${year}년 ${month}월</strong><button type="button" data-plan-move="1" aria-label="다음 달">›</button><button type="button" data-plan-today>오늘</button></div></header>
       <div class="plan-week">${['일','월','화','수','목','금','토'].map(d=>`<span>${d}</span>`).join('')}</div>
       <div class="plan-month-grid">${cells.join('')}</div>
       <div class="plan-agenda">
-        <header><h3>${escapeHtml(selected)} 일정</h3><button type="button" data-plan-add-schedule>＋ 일정</button></header>
-        <div class="plan-agenda-list">${selectedRows.length ? selectedRows.map((e,i)=>`<button type="button" data-plan-event="${i}"><span class="plan-kind ${e.kind}">${e.kind === 'todo' ? '마감' : e.kind === 'crm' ? '고객 미팅' : '일정'}</span><b>${escapeHtml(e.title || '일정')}</b><time>${escapeHtml(e.time || '')}</time></button>`).join('') : '<p class="plan-empty">선택한 날짜에 일정이 없습니다.</p>'}</div>
-        <form class="plan-form" data-plan-form="dated"><input aria-label="선택한 날짜의 할 일" placeholder="선택한 날짜에 마감할 일" required /><button type="submit">마감 추가</button></form>
+        <header><h3>${escapeHtml(selected)} 일정</h3><div class="plan-agenda-actions"><button type="button" data-plan-add-schedule>＋ 일정</button><button type="button" data-plan-add-dated>＋ 마감</button></div></header>
+        <div class="plan-agenda-list">${selectedRows.length ? slicePage(selectedRows, pages.agenda).map((e,i)=>`<button type="button" data-plan-event="${i + pages.agenda.start}"><span class="plan-kind ${e.kind}">${e.kind === 'todo' ? '마감' : e.kind === 'crm' ? '고객 미팅' : '일정'}</span><b>${escapeHtml(e.title || '일정')}</b><time>${escapeHtml(e.time || '')}</time></button>`).join('') : '<p class="plan-empty">선택한 날짜에 일정이 없습니다.</p>'}</div>
+        ${pager('agenda')}
+        <form class="plan-form plan-dated-form" data-plan-form="dated" hidden><input aria-label="선택한 날짜의 할 일" placeholder="선택한 날짜에 마감할 일" required /><button type="submit">추가</button><button type="button" data-plan-cancel-dated>취소</button></form>
       </div>
+    </section>
+    <section class="plan-card plan-urgent">
+      <header><div><h2>오늘 바로 할 일 <span class="plan-count">${urgent.length}</span></h2><p>오늘 마감, 기한 지남, 중요 표시한 날짜 미정 업무</p></div></header>
+      <div class="plan-task-list">${urgent.length ? slicePage(urgent, pages.urgent).map(todoRow).join('') : '<p class="plan-empty">지금 바로 처리할 일이 없습니다.</p>'}</div>
+      ${pager('urgent')}
+      <form class="plan-form" data-plan-form="today"><input aria-label="오늘 할 일" placeholder="오늘 할 일 추가" required /><button type="submit">추가</button></form>
     </section>
     <section class="plan-card plan-someday">
       <header><div><h2>투두 <span class="plan-count">${someday.length}</span></h2><p>날짜가 정해지지 않은 할 일</p></div></header>
-      <div class="plan-task-list">${someday.length ? someday.map(todoRow).join('') : '<p class="plan-empty">날짜 미정 할 일이 없습니다.</p>'}</div>
+      <div class="plan-task-list">${someday.length ? slicePage(someday, pages.someday).map(todoRow).join('') : '<p class="plan-empty">날짜 미정 할 일이 없습니다.</p>'}</div>
+      ${pager('someday')}
       <form class="plan-form" data-plan-form="someday"><input aria-label="날짜 미정 할 일" placeholder="언젠가 할 일 추가" required /><button type="submit">추가</button></form>
     </section>`;
   root.querySelectorAll('[data-plan-form]').forEach(form => {
@@ -1925,6 +1945,7 @@ function renderDashboardPlanner() {
       if (!task) return;
       task.date = kind === 'today' ? today : kind === 'dated' ? selected : '';
       root.dataset['draft' + kind] = '';
+      if (kind === 'dated') root.dataset.pageagenda = '1';
       saveTodos(); renderTodos(); renderLibrary();
       showToast('할 일을 추가했습니다');
     };
@@ -1933,13 +1954,24 @@ function renderDashboardPlanner() {
     const b = e.target.closest('button');
     if (!b || !root.contains(b)) return;
     const d = b.dataset;
-    if (d.planDay) { root.dataset.selected = d.planDay; renderDashboardPlanner(); return; }
+    if (d.planDay) { root.dataset.pageagenda = '1'; root.dataset.selected = d.planDay; renderDashboardPlanner(); return; }
     if (d.planMove) {
       const next = new Date(year, month-1+Number(d.planMove), 1, 12);
-      root.dataset.month = keyFor(next).slice(0,7); root.dataset.selected = keyFor(next);
+      root.dataset.pageagenda = '1'; root.dataset.month = keyFor(next).slice(0,7); root.dataset.selected = keyFor(next);
       renderDashboardPlanner(); return;
     }
-    if ('planToday' in d) { root.dataset.month = today.slice(0,7); root.dataset.selected = today; renderDashboardPlanner(); return; }
+    if ('planToday' in d) { root.dataset.pageagenda = '1'; root.dataset.month = today.slice(0,7); root.dataset.selected = today; renderDashboardPlanner(); return; }
+    if (d.planPage) {
+      const p = pages[d.planPage];
+      if (p) { root.dataset['page' + d.planPage] = String(p.page + Number(d.step)); renderDashboardPlanner(); }
+      return;
+    }
+    if ('planAddDated' in d || 'planCancelDated' in d) {
+      const form = root.querySelector('.plan-dated-form');
+      form.hidden = 'planCancelDated' in d;
+      if (!form.hidden) form.querySelector('input').focus();
+      return;
+    }
     if ('planAddSchedule' in d) { openScheduleModal(null, selected); return; }
     if (d.planEvent !== undefined) {
       const event = selectedRows[Number(d.planEvent)];
@@ -3582,3 +3614,10 @@ renderAll();       // 모든 정의가 끝난 뒤에 첫 화면을 그린다
 restoreWindow();   // 지식창은 이전 상태·내용 그대로 되살린다
 initCloudAuth();
 
+
+// 화면 높이에 맞춰 목록 페이지 크기를 다시 계산한다.
+let plannerCompact = window.innerHeight < 760;
+window.addEventListener('resize', () => {
+  const compact = window.innerHeight < 760;
+  if (compact !== plannerCompact) { plannerCompact = compact; renderDashboardPlanner(); }
+});
