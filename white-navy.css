@@ -1011,3 +1011,5 @@ body:not(.overlay-mode) #dashboardPlanner .plan-urgent-empty[hidden] { display: 
 body:not(.overlay-mode) #dashboardPlanner .plan-library .plan-library-form .plan-task-search {
   flex: 1 1 0; width: auto; min-width: 0; max-width: 260px;
 }
+
+body:not(.overlay-mode) #dashboardPlanner :is(.plan-urgent,.plan-library) header { justify-content: flex-start; }
