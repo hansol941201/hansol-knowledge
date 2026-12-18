@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <!-- 화면 모양: ipados-white.css(최종 테마) 하나. 기본 부품 styles.css 는 이 파일이 아래 층으로 불러온다. -->
   <link rel="stylesheet" href="ipados-white.css?v=5" />
-  <link rel="stylesheet" href="white-navy.css?v=3" />
+  <link rel="stylesheet" href="white-navy.css?v=4" />
   <script src="background.js?v=1" defer></script>
   <script src="phone-memo-editor.js?v=3" defer></script>
 </head>
@@ -65,9 +65,16 @@
              할 일을 왼쪽 넓은 자리로, 메모와 일정을 오른쪽 위·아래로 보낸다. -->
         <div id="dashCols" class="dash-cols">
         <section id="contractTodaySection" class="hidden" aria-hidden="true"></section>
-          <aside id="notesHub" class="notes-hub" aria-label="통합 메모">
-            <section id="memoPanel" class="today-panel memo-panel"></section>
-            <section id="callNotesPanel" class="today-panel call-notes-panel"></section>
+          <aside id="notesHub" class="notes-hub" aria-label="통합 메모" data-note-tab="memo">
+            <div class="notes-hub-head">
+              <h2>메모</h2>
+              <div class="notes-tabs" role="tablist" aria-label="메모 종류">
+                <button type="button" id="memoTab" role="tab" aria-selected="true" aria-controls="memoPanel">업무 메모</button>
+                <button type="button" id="phoneTab" role="tab" aria-selected="false" aria-controls="callNotesPanel" tabindex="-1">전화메모</button>
+              </div>
+            </div>
+            <section id="memoPanel" class="today-panel memo-panel" role="tabpanel" aria-labelledby="memoTab"></section>
+            <section id="callNotesPanel" class="today-panel call-notes-panel" role="tabpanel" aria-labelledby="phoneTab"></section>
           </aside>
           <section id="todayPanel" class="today-panel todo-panel"></section>
           <section id="schedulePanel" class="today-panel schedule-panel"></section>
@@ -293,6 +300,29 @@
       <footer><button id="backgroundReset" type="button">기본 배경 복원</button><button id="backgroundCancel" type="button">취소</button><button type="submit">저장</button></footer>
     </form>
   </dialog>
+  <script>
+    // 업무 메모와 전화메모의 초안 및 저장 기능은 각 편집기에 그대로 남긴다.
+    (() => {
+      const hub = document.getElementById('notesHub');
+      const tabs = [...hub.querySelectorAll('[role="tab"]')];
+      function selectTab(index, focus) {
+        hub.dataset.noteTab = index === 0 ? 'memo' : 'phone';
+        tabs.forEach((tab, i) => {
+          tab.setAttribute('aria-selected', String(i === index));
+          tab.tabIndex = i === index ? 0 : -1;
+        });
+        if (focus) tabs[index].focus();
+      }
+      tabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => selectTab(index, false));
+        tab.addEventListener('keydown', event => {
+          if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+          event.preventDefault();
+          selectTab(event.key === 'Home' ? 0 : event.key === 'End' ? 1 : (index + 1) % 2, true);
+        });
+      });
+    })();
+  </script>
   <script src="store.js?v=2"></script>
   <script src="shortcuts.js?v=20261102-durable"></script>
   <script src="views.js?v=26"></script>
