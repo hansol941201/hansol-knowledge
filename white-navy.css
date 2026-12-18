@@ -814,3 +814,15 @@ body:not(.overlay-mode) #dashboardPlanner .plan-urgent .plan-pager { gap: 3px; }
   body:not(.overlay-mode) #dashboardPlanner .plan-urgent .plan-form input { font-size: 12px; width: 40px; }
   body:not(.overlay-mode) .dashboard-record-tabs { display: none !important; }
 }
+
+/* Keep the compact memo editor usable */
+body:not(.overlay-mode) #notesHub #memoPanel #memoNote,
+body:not(.overlay-mode) #notesHub #callNotesPanel .phone-editor-textarea {
+  flex: 1 1 auto; height: clamp(56px, 16dvh, 120px); min-height: 40px;
+}
+@media (max-width: 700px) {
+  body:not(.overlay-mode) #notesHub #memoPanel #memoNote,
+  body:not(.overlay-mode) #notesHub #callNotesPanel .phone-editor-textarea {
+    height: 48px; min-height: 24px;
+  }
+}
