@@ -1913,45 +1913,58 @@ function renderDashboardPlanner() {
       </div>
     </section>
     <section class="plan-card plan-urgent">
-      <header><div><h2>2. 오늘 할 일 <span class="plan-count">${urgent.length}</span></h2><p>오늘 마감, 기한 지남, 중요 표시한 날짜 미정 업무</p></div></header>
-      <ol class="plan-task-list">${urgent.map(todoRow).join('')}</ol>${urgent.length ? '' : '<p class="plan-empty">지금 바로 처리할 일이 없습니다.</p>'}
-      <form class="plan-form" data-plan-form="today"><input aria-label="오늘 할 일" placeholder="오늘 할 일 추가" required /><button type="submit">추가</button></form>
+      <header><h2>2. 오늘 할 일 <span class="plan-count" data-urgent-count>${urgent.length}</span></h2>
+        <input class="plan-urgent-search" type="search" aria-label="오늘 할 일 검색" placeholder="오늘 할 일 검색" />
+      </header>
+      <ol class="plan-task-list"></ol>
+      <p class="plan-empty plan-urgent-empty" hidden>표시할 오늘 할 일이 없습니다.</p>
     </section>
     <section class="plan-card plan-library">
-      <header><h2>3. 해야 할 일</h2><span class="plan-count" data-task-count></span></header>
-      <input class="plan-task-search" type="search" aria-label="해야 할 일 검색" placeholder="할 일 또는 날짜 검색" />
-      <form class="plan-library-form">
-        <input name="task" aria-label="새 할 일 내용" placeholder="새 할 일 입력" required />
-        <input name="date" type="date" aria-label="할 일 날짜" required />
-        <button type="submit">추가</button>
+      <form id="dashboardTaskForm" class="plan-library-form">
+        <header><h2>3. 해야 할 일 <span class="plan-count" data-task-count></span></h2>
+          <input class="plan-task-search" name="task" type="search" aria-label="할 일 검색 또는 새 할 일 입력" placeholder="검색 또는 새 할 일" />
+        </header>
+        <div class="plan-date-entry">
+          <label for="dashboardTaskDate">마감일</label>
+          <input id="dashboardTaskDate" name="date" type="date" aria-label="할 일 날짜" required />
+          <button type="submit">추가</button>
+        </div>
       </form>
       <ol class="plan-library-list"></ol>
     </section>`;
   const libraryForm = root.querySelector('.plan-library-form');
   const search = root.querySelector('.plan-task-search');
-  const taskInput = libraryForm.elements.task;
   const dateInput = libraryForm.elements.date;
+  const urgentSearch = root.querySelector('.plan-urgent-search');
+  const normalize = value => String(value || '').trim().toLocaleLowerCase().replace(/\s+/g, '');
+  const matchesQuery = (task, query) => !query || normalize(`${task.text} ${task.date || ''}`).includes(query);
   search.value = root.dataset.taskSearch || '';
-  taskInput.value = root.dataset.taskDraft || '';
+  urgentSearch.value = root.dataset.urgentSearch || '';
   dateInput.value = root.dataset.taskDate || selected;
+  const renderUrgentResults = () => {
+    const matches = urgent.filter(t => matchesQuery(t, normalize(urgentSearch.value)));
+    root.querySelector('[data-urgent-count]').textContent = matches.length;
+    root.querySelector('.plan-urgent .plan-task-list').innerHTML = matches.map(todoRow).join('');
+    root.querySelector('.plan-urgent-empty').hidden = Boolean(matches.length);
+  };
   const renderTaskResults = () => {
-    const query = search.value.trim().toLocaleLowerCase().replace(/\s+/g, '');
+    const query = normalize(search.value);
     const matches = active.slice().sort((a,b) => String(a.date || '9999').localeCompare(String(b.date || '9999')))
-      .filter(t => !query || `${t.text} ${t.date || ''}`.toLocaleLowerCase().replace(/\s+/g, '').includes(query));
+      .filter(t => matchesQuery(t, query));
     root.querySelector('[data-task-count]').textContent = matches.length;
     root.querySelector('.plan-library-list').innerHTML = matches.length
       ? matches.map(todoRow).join('')
       : '<li class="plan-empty">표시할 할 일이 없습니다.</li>';
   };
+  urgentSearch.oninput = () => { root.dataset.urgentSearch = urgentSearch.value; renderUrgentResults(); };
   search.oninput = () => { root.dataset.taskSearch = search.value; renderTaskResults(); };
-  taskInput.oninput = () => { root.dataset.taskDraft = taskInput.value; };
+  search.onkeydown = event => { if (event.key === 'Enter' && !event.isComposing) event.preventDefault(); };
   dateInput.onchange = () => { root.dataset.taskDate = dateInput.value; };
   libraryForm.onsubmit = event => {
     event.preventDefault();
-    const task = createTodo(taskInput.value, '사이트');
+    const task = createTodo(search.value, '사이트');
     if (!task) return;
     task.date = dateInput.value;
-    root.dataset.taskDraft = '';
     root.dataset.taskSearch = '';
     root.dataset.taskDate = dateInput.value;
     root.dataset.selected = dateInput.value;
@@ -1959,6 +1972,7 @@ function renderDashboardPlanner() {
     saveTodos(); renderTodos(); renderLibrary();
     showToast('할 일을 추가했습니다');
   };
+  renderUrgentResults();
   renderTaskResults();
   root.querySelectorAll('[data-plan-form]').forEach(form => {
     const kind = form.dataset.planForm;
