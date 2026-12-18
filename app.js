@@ -1882,7 +1882,6 @@ function renderDashboardPlanner() {
   const keyFor = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   const active = activeTodos();
   const urgent = active.filter(t => (t.date && t.date <= today) || (!t.date && t.starred));
-  const someday = active.filter(t => !t.date && !t.starred);
   const events = [
     ...alive(schedule).filter(x => x.date).map(x => ({ kind:'schedule', date:x.date, title:x.title, time:x.time, item:x })),
     ...((window.CRM_MEETINGS?.items) || []).filter(x => x.date).map(x => ({ kind:'crm', date:x.date, title:x.title || x.text, time:x.time, item:x })),
@@ -1906,10 +1905,9 @@ function renderDashboardPlanner() {
     root.dataset['page' + kind] = String(page);
     return { page, last, start:(page-1)*size, size };
   };
-  const taskPageSize = window.innerHeight < 760 ? 1 : 2;
+  const taskPageSize = window.innerWidth >= 1100 ? 3 : window.innerWidth >= 760 ? 2 : 1;
   const pages = {
     urgent:pageFor('urgent', urgent.length, taskPageSize),
-    someday:pageFor('someday', someday.length, taskPageSize),
     agenda:pageFor('agenda', selectedRows.length, 1)
   };
   const slicePage = (rows, p) => rows.slice(p.start, p.start + p.size);
@@ -1930,18 +1928,12 @@ function renderDashboardPlanner() {
         <form class="plan-form plan-dated-form" data-plan-form="dated" hidden><input aria-label="선택한 날짜의 할 일" placeholder="선택한 날짜에 마감할 일" required /><button type="submit">추가</button><button type="button" data-plan-cancel-dated>취소</button></form>
       </div>
     </section>
-    <div class="plan-tasks"><section class="plan-card plan-urgent">
+    <section class="plan-card plan-urgent">
       <header><div><h2>오늘 바로 할 일 <span class="plan-count">${urgent.length}</span></h2><p>오늘 마감, 기한 지남, 중요 표시한 날짜 미정 업무</p></div></header>
       <div class="plan-task-list">${urgent.length ? slicePage(urgent, pages.urgent).map(todoRow).join('') : '<p class="plan-empty">지금 바로 처리할 일이 없습니다.</p>'}</div>
       ${pager('urgent')}
       <form class="plan-form" data-plan-form="today"><input aria-label="오늘 할 일" placeholder="오늘 할 일 추가" required /><button type="submit">추가</button></form>
-    </section>
-    <section class="plan-card plan-someday">
-      <header><div><h2>투두 <span class="plan-count">${someday.length}</span></h2><p>날짜가 정해지지 않은 할 일</p></div></header>
-      <div class="plan-task-list">${someday.length ? slicePage(someday, pages.someday).map(todoRow).join('') : '<p class="plan-empty">날짜 미정 할 일이 없습니다.</p>'}</div>
-      ${pager('someday')}
-      <form class="plan-form" data-plan-form="someday"><input aria-label="날짜 미정 할 일" placeholder="언젠가 할 일 추가" required /><button type="submit">추가</button></form>
-    </section></div>`;
+    </section>`;
   root.querySelectorAll('[data-plan-form]').forEach(form => {
     const kind = form.dataset.planForm;
     const input = form.querySelector('input');
