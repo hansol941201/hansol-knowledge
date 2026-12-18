@@ -383,12 +383,20 @@ function goToView(name) {
 }
 
 function renderSideNav() {
-  // 상단 가로 메뉴 — 마지막에 기억 저장소(모달)를 함께 둔다.
-  const navGroups = { '내 지식': '워크스페이스', '특허': '자료 · 사람', '업무지식': '업무 라이브러리' };
-  $('#sideNav').innerHTML = NAV_ITEMS.filter(item => item.name !== '내 지식').map(item => {
+  const items = NAV_ITEMS;
+  const groups = [
+    { label:'워크스페이스', names:['대시보드','달력','할 일'] },
+    { label:'업무 자료', names:['특허','협력업체','연락처','계정'] },
+    { label:'지식 관리', names:['내 지식','업무지식','대본','기획','기억','저장소'] }
+  ];
+  $('#sideNav').innerHTML = groups.map(group => `<div class="nav-group"><div class="nav-group-label">${group.label}</div>${group.names.map(name => {
+    if (name === '달력') return `<button type="button" class="top-item ${pageCategory === '달력' ? 'active' : ''}" id="calendarNav" title="달력" aria-label="달력">${icon('calendar',18)}<span>달력</span></button>`;
+    if (name === '저장소') return `<button type="button" class="top-item" id="memoryToggle" title="기억 저장소" aria-label="기억 저장소">${icon('bookmark',18)}<span>저장소</span></button>`;
+    const item = items.find(x => x.name === name);
+    if (!item) return '';
     const target = item.category || item.name;
-    return `<button type="button" class="top-item ${target === pageCategory ? 'active' : ''}" data-nav="${target}" title="${escapeHtml(item.name)}" aria-label="${escapeHtml(item.name)}">${icon(item.icon, 20)}<span>${escapeHtml(item.name)}</span></button>`;
-  }).join('') + `<button type="button" class="top-item" id="memoryToggle" title="기억 저장소" aria-label="기억 저장소">${icon('bookmark', 20)}<span>저장소</span></button><button type="button" class="top-item ${pageCategory === '달력' ? 'active' : ''}" id="calendarNav" title="달력" aria-label="달력">${icon('calendar',20)}<span>달력</span></button>`;
+    return `<button type="button" class="top-item ${target === pageCategory ? 'active' : ''}" data-nav="${target}" title="${escapeHtml(name)}" aria-label="${escapeHtml(name)}" ${target === pageCategory ? 'aria-current="page"' : ''}>${icon(item.icon,18)}<span>${escapeHtml(name)}</span></button>`;
+  }).join('')}</div>`).join('');
   $('#calendarNav').onclick = () => { goToView('달력'); };
   $('#sideNav').querySelectorAll('[data-nav]').forEach(button => {
     button.onclick = () => goToView(button.dataset.nav);
@@ -1922,7 +1930,7 @@ function renderDashboardPlanner() {
         <form class="plan-form plan-dated-form" data-plan-form="dated" hidden><input aria-label="선택한 날짜의 할 일" placeholder="선택한 날짜에 마감할 일" required /><button type="submit">추가</button><button type="button" data-plan-cancel-dated>취소</button></form>
       </div>
     </section>
-    <section class="plan-card plan-urgent">
+    <div class="plan-tasks"><section class="plan-card plan-urgent">
       <header><div><h2>오늘 바로 할 일 <span class="plan-count">${urgent.length}</span></h2><p>오늘 마감, 기한 지남, 중요 표시한 날짜 미정 업무</p></div></header>
       <div class="plan-task-list">${urgent.length ? slicePage(urgent, pages.urgent).map(todoRow).join('') : '<p class="plan-empty">지금 바로 처리할 일이 없습니다.</p>'}</div>
       ${pager('urgent')}
@@ -1933,7 +1941,7 @@ function renderDashboardPlanner() {
       <div class="plan-task-list">${someday.length ? slicePage(someday, pages.someday).map(todoRow).join('') : '<p class="plan-empty">날짜 미정 할 일이 없습니다.</p>'}</div>
       ${pager('someday')}
       <form class="plan-form" data-plan-form="someday"><input aria-label="날짜 미정 할 일" placeholder="언젠가 할 일 추가" required /><button type="submit">추가</button></form>
-    </section>`;
+    </section></div>`;
   root.querySelectorAll('[data-plan-form]').forEach(form => {
     const kind = form.dataset.planForm;
     const input = form.querySelector('input');
