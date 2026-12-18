@@ -7,7 +7,7 @@
 
   <!-- 홈 화면에 추가했을 때 앱처럼 보이게 하는 설정(PWA). 화면·기능·데이터에는 영향이 없다. -->
   <link rel="manifest" href="manifest.json?v=4" />
-  <meta name="theme-color" content="#EDF0F4" />
+  <meta name="theme-color" content="#ffffff" />
   <meta name="application-name" content="한솔 Knowledge" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <!-- 화면 모양: ipados-white.css(최종 테마) 하나. 기본 부품 styles.css 는 이 파일이 아래 층으로 불러온다. -->
   <link rel="stylesheet" href="ipados-white.css?v=5" />
+  <link rel="stylesheet" href="white-navy.css?v=1" />
   <script src="background.js?v=1" defer></script>
   <script src="phone-memo-editor.js?v=3" defer></script>
 </head>
@@ -26,7 +27,7 @@
   <div class="workspace">
     <header class="topnav">
       <div class="header-check-art" aria-hidden="true"><span><img src="theme-art/header-check.png" alt="" /></span><span><img src="theme-art/header-check.png" alt="" /></span></div>
-      <div class="navigation-row"><button type="button" id="dashboardHome" class="hansol-story-logo b2b-brand" aria-label="B2B 대시보드로 이동" title="대시보드로 이동"><i class="glass-brand-mark" aria-hidden="true"><span data-icon="grid" data-size="23"></span></i><span class="glass-brand-text"><b>B2B</b></span></button></div>
+      <div class="navigation-row"><button type="button" id="dashboardHome" class="hansol-story-logo b2b-brand" aria-label="한솔 지식 대시보드로 이동" title="대시보드로 이동"><i class="glass-brand-mark" aria-hidden="true"><span data-icon="grid" data-size="23"></span></i><span class="glass-brand-text"><b>한솔 지식</b></span></button></div>
       <header class="topbar">
         <strong class="crm-page-title">대시보드</strong>
         <div class="search-wrap">
