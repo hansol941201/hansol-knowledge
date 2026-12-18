@@ -194,3 +194,132 @@ body:not(.overlay-mode) .alarm-dock button { border-radius: 4px; }
 @media (prefers-reduced-motion: reduce) {
   body:not(.overlay-mode) * { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+/* Dashboard: deadlines and compact notes */
+body:not(.overlay-mode) #sideNav { gap: 3px; padding: 18px 12px 110px; }
+body:not(.overlay-mode) #sideNav .top-item {
+  height: 40px; min-height: 40px; gap: 12px; padding: 0 13px;
+  color: #52647b; border: 1px solid transparent; font-size: 14px; font-weight: 550;
+}
+body:not(.overlay-mode) #sideNav .top-item svg { color: #71849e; width: 18px; height: 18px; }
+body:not(.overlay-mode) #sideNav .top-item.active {
+  color: #34577e; background: #eaf1fb; border-color: #d3e0f1; font-weight: 700;
+}
+body:not(.overlay-mode) #sideNav .top-item.active svg { color: #47688f; }
+body:not(.overlay-mode) #sideNav :is([data-nav="특허"], [data-nav="업무지식"], #memoryToggle) {
+  margin-top: 10px; 
+}
+body:not(.overlay-mode) .workspace[data-view="대시보드"] #dashCols {
+  grid-template-columns: minmax(0, 1.85fr) minmax(250px, 1fr);
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas: "todo memo" "todo phone";
+  height: clamp(520px, calc(100dvh - 212px), 820px);
+  flex: none; gap: 14px;
+}
+body:not(.overlay-mode) #dashCols #todayPanel {
+  display: flex; flex-direction: column; align-items: stretch; gap: 0;
+  padding: 20px; min-height: 0;
+}
+body:not(.overlay-mode) #dashCols #todayPanel.hidden { display: none; }
+body:not(.overlay-mode) #todayPanel .todo-head {
+  display: flex; flex-direction: column; align-items: stretch; gap: 12px;
+}
+body:not(.overlay-mode) #todayPanel .todo-head h2 {
+  margin: 0; font-size: 20px; line-height: 1.3; color: var(--ip-title);
+}
+body:not(.overlay-mode) #todayPanel .todo-view-tabs {
+  display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0;
+  overflow: visible; border: 0;
+}
+body:not(.overlay-mode) #todayPanel .todo-view-tabs button {
+  height: 30px; padding: 0 8px; gap: 5px; border: 1px solid transparent;
+  border-radius: 4px; font-size: 12px; color: var(--ip-menu);
+}
+body:not(.overlay-mode) #todayPanel .todo-view-tabs button.active {
+  background: var(--ip-navy-soft); border-color: var(--ip-navy-line); color: #355577;
+}
+body:not(.overlay-mode) #todayPanel .todo-entry-form {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+}
+body:not(.overlay-mode) #todayPanel .todo-entry-form .todo-quick-entry {
+  display: flex; align-items: center; flex: 1 1 150px; min-width: 0;
+  height: 38px; margin: 0; padding: 0 10px; gap: 7px;
+  border: 1px solid var(--ip-border); border-radius: 4px; background: var(--ip-field);
+}
+body:not(.overlay-mode) #todayPanel #todoQuickInput {
+  width: 100%; min-width: 0; height: 100%; border: 0; padding: 0;
+  outline: none; background: transparent; color: var(--ip-text); font-size: 14px;
+}
+body:not(.overlay-mode) #todayPanel .todo-quick-date {
+  display: flex; align-items: center; gap: 6px; color: var(--ip-sub);
+  font-size: 12px; white-space: nowrap;
+}
+body:not(.overlay-mode) #todayPanel #todoQuickDate {
+  height: 38px; width: 132px; padding: 0 6px; border: 1px solid var(--ip-border);
+  border-radius: 4px; background: #fff; color: var(--ip-title); font-size: 13px;
+}
+body:not(.overlay-mode) #todayPanel #todoQuickSubmit {
+  height: 38px; padding: 0 13px; border-radius: 4px;
+  background: var(--ip-navy); color: #fff; font-size: 13px; font-weight: 650;
+}
+body:not(.overlay-mode) #todayPanel .todo-count { display: none; }
+body:not(.overlay-mode) #todayPanel .todo-controls { margin-top: 12px; }
+body:not(.overlay-mode) #todayPanel .todo-results { flex: 1 1 auto; min-height: 0; margin-top: 12px; }
+body:not(.overlay-mode) #todayPanel .todo-line {
+  display: flex; align-items: center; gap: 9px; min-height: 62px;
+  padding: 10px; border: 1px solid var(--ip-border); border-radius: 4px; background: #fff;
+}
+body:not(.overlay-mode) #todayPanel .todo-line.today {
+  border-color: #a9c2e3; border-left: 4px solid #567fac; background: #edf4ff;
+}
+body:not(.overlay-mode) #todayPanel .todo-line.late {
+  border-color: #e7c9c9; border-left: 4px solid #b45b5b; background: #fff6f6;
+}
+body:not(.overlay-mode) #todayPanel .todo-line-text {
+  white-space: normal; overflow: visible; overflow-wrap: anywhere;
+  font-size: 15px; line-height: 1.45; font-weight: 550; color: var(--ip-title);
+}
+body:not(.overlay-mode) #todayPanel .todo-line.today .todo-line-text,
+body:not(.overlay-mode) #todayPanel .todo-line.late .todo-line-text { font-weight: 700; }
+body:not(.overlay-mode) #todayPanel .todo-line.star .todo-mark { background: none; }
+body:not(.overlay-mode) #todayPanel .todo-date {
+  flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 2px;
+  padding: 4px 7px; border: 1px solid var(--ip-border); border-radius: 4px;
+  background: #fff; color: var(--ip-sub); font-size: 11px; line-height: 1.3;
+}
+body:not(.overlay-mode) #todayPanel .todo-date time { font-size: 12px; font-weight: 650; color: inherit; }
+body:not(.overlay-mode) #todayPanel .todo-date.today { background: #dbe9fb; color: #31577f; border-color: #b6cce8; }
+body:not(.overlay-mode) #todayPanel .todo-date.late { background: #ffebeb; color: #9b4141; border-color: #e7c9c9; }
+body:not(.overlay-mode) #todayPanel .todo-date:hover { border-color: var(--ip-focus); }
+body:not(.overlay-mode) #todayPanel .todo-done-btn,
+body:not(.overlay-mode) #todayPanel .todo-x { border-radius: 4px; }
+/* Keep both writing areas compact and independently scrollable */
+body:not(.overlay-mode) #dashCols #memoPanel,
+body:not(.overlay-mode) #dashCols #callNotesPanel { padding: 14px; gap: 8px; }
+body:not(.overlay-mode) #memoNote,
+body:not(.overlay-mode) #callNotesPanel .phone-editor-textarea {
+  min-height: 65px; padding: 9px 11px; font-size: 14px; line-height: 1.5;
+}
+body:not(.overlay-mode) #memoPanel .memo-tools { gap: 6px; flex-wrap: wrap; }
+body:not(.overlay-mode) #memoPanel .memo-add-btn { padding: 0 9px; height: 30px; font-size: 12px; }
+@media (min-width: 701px) and (max-width: 1000px) {
+  body:not(.overlay-mode) .workspace[data-view="대시보드"] #dashCols {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    grid-template-rows: minmax(420px, 58dvh) 240px;
+    grid-template-areas: "todo todo" "memo phone"; height: auto;
+  }
+}
+@media (max-width: 700px) {
+  body:not(.overlay-mode) #sideNav { padding: 8px 12px; gap: 4px; }
+  body:not(.overlay-mode) #sideNav .top-item { height: 36px; min-height: 36px; padding: 0 9px; gap: 6px; font-size: 13px; }
+  body:not(.overlay-mode) #sideNav :is([data-nav="특허"], [data-nav="업무지식"], #memoryToggle) { margin-top: 0; }
+  body:not(.overlay-mode) .workspace[data-view="대시보드"] #dashCols {
+    grid-template-columns: minmax(0,1fr); grid-template-rows: minmax(420px, auto) 240px 240px;
+    grid-template-areas: "todo" "memo" "phone"; height: auto; flex: none;
+  }
+  body:not(.overlay-mode) #dashCols #todayPanel { padding: 14px; height: auto; }
+  body:not(.overlay-mode) #todayPanel .todo-line { flex-wrap: wrap; gap: 6px; }
+  body:not(.overlay-mode) #todayPanel .todo-line-text { flex-basis: calc(100% - 32px); }
+  body:not(.overlay-mode) #todayPanel .todo-date { margin-left: 26px; }
+  body:not(.overlay-mode) #todayPanel .todo-quick-date input { font-size: 16px; }
+}
