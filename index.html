@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <!-- 화면 모양: ipados-white.css(최종 테마) 하나. 기본 부품 styles.css 는 이 파일이 아래 층으로 불러온다. -->
   <link rel="stylesheet" href="ipados-white.css?v=5" />
-  <link rel="stylesheet" href="white-navy.css?v=5" />
+  <link rel="stylesheet" href="white-navy.css?v=6" />
   <script src="background.js?v=1" defer></script>
   <script src="phone-memo-editor.js?v=3" defer></script>
 </head>
@@ -63,8 +63,13 @@
         <!-- 세 칸을 나란히 둔다. 좁은 화면에서는 이 차례(메모 → 할 일 → 일정)대로
              한 줄씩 쌓이고, 넓은 화면에서는 아래 grid-template-areas 가
              할 일을 왼쪽 넓은 자리로, 메모와 일정을 오른쪽 위·아래로 보낸다. -->
-        <div id="dashCols" class="dash-cols">
+        <div id="dashCols" class="dash-cols" data-record-tab="urgent">
         <section id="dashboardPlanner" class="dashboard-planner" aria-label="오늘 할 일과 일정"></section>
+        <div id="dashboardRecordTabs" class="dashboard-record-tabs" role="group" aria-label="기록 보기">
+          <button type="button" data-record-tab="urgent" aria-pressed="true">오늘 할 일</button>
+          <button type="button" data-record-tab="someday" aria-pressed="false">투두</button>
+          <button type="button" data-record-tab="notes" aria-pressed="false">메모</button>
+        </div>
         <section id="contractTodaySection" class="hidden" aria-hidden="true"></section>
           <aside id="notesHub" class="notes-hub" aria-label="통합 메모" data-note-tab="memo">
             <div class="notes-hub-head">
@@ -324,6 +329,16 @@
       });
     })();
   </script>
+  <script>
+    (() => {
+      const tabs = document.getElementById('dashboardRecordTabs');
+      const buttons = [...tabs.querySelectorAll('button')];
+      buttons.forEach(button => button.addEventListener('click', () => {
+        document.getElementById('dashCols').dataset.recordTab = button.dataset.recordTab;
+        buttons.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+      }));
+    })();
+  </script>
   <script src="store.js?v=2"></script>
   <script src="shortcuts.js?v=20261102-durable"></script>
   <script src="views.js?v=26"></script>
@@ -341,7 +356,7 @@
   <script src="crm-meeting-model.js?v=1"></script>
   <script src="todo-dates.js?v=1"></script>
   <script src="contract-today-model.js?v=1"></script>
-  <script src="app.js?v=20261218-planner"></script>
+  <script src="app.js?v=20261218-fit"></script>
   <script src="crm-meetings.js?v=2"></script>
 
   <script>
