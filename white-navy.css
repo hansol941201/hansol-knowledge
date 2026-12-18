@@ -983,3 +983,31 @@ body:not(.overlay-mode) #notesHub #callNotesPanel .phone-editor-textarea {
   body:not(.overlay-mode) .workspace[data-view="대시보드"]:has(#dashCols:not(.hidden)) #dashCols #notesHub { height: 260px; }
   body:not(.overlay-mode) #dashboardPlanner .plan-library .plan-task { flex-wrap: wrap; gap: 4px; }
 }
+
+/* One search beside each task heading */
+body:not(.overlay-mode) #dashboardPlanner :is(.plan-urgent,.plan-library) header {
+  display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; width: 100%; margin: 0;
+}
+body:not(.overlay-mode) #dashboardPlanner :is(.plan-urgent,.plan-library) header h2 {
+  flex: none; white-space: nowrap;
+}
+body:not(.overlay-mode) #dashboardPlanner :is(.plan-urgent-search,.plan-task-search) {
+  flex: 1 1 0; width: auto; min-width: 0; max-width: 260px; height: 30px;
+  border: 1px solid var(--ip-border); border-radius: 4px;
+  background: var(--ip-field); color: var(--ip-title); padding: 5px 8px; font-size: 12px;
+}
+body:not(.overlay-mode) #dashboardPlanner .plan-library-form {
+  display: flex; flex-direction: column; gap: 6px; width: 100%; flex: none;
+}
+body:not(.overlay-mode) #dashboardPlanner .plan-date-entry {
+  display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ip-sub);
+}
+body:not(.overlay-mode) #dashboardPlanner .plan-date-entry input {
+  flex: none; height: 28px; padding: 3px 6px;
+}
+body:not(.overlay-mode) #dashboardPlanner .plan-date-entry button { min-height: 28px; }
+body:not(.overlay-mode) #dashboardPlanner .plan-urgent-empty[hidden] { display: none !important; }
+
+body:not(.overlay-mode) #dashboardPlanner .plan-library .plan-library-form .plan-task-search {
+  flex: 1 1 0; width: auto; min-width: 0; max-width: 260px;
+}
